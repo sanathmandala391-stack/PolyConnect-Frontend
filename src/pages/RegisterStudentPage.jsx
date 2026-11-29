@@ -1,507 +1,108 @@
-// import { useEffect, useMemo, useState } from "react";
-// import { Link } from "react-router-dom";
-// import api, { apiErrorMessage } from "../api/client";
-// import { useAuth } from "../context/AuthContext";
-// import GovLoader from "../components/GovLoader";
-
-// export default function RegisterStudentPage() {
-//   const { registerStudent } = useAuth();
-//   const [colleges, setColleges] = useState([]);
-//   const [branches, setBranches] = useState([]);
-//   const [schemes, setSchemes] = useState([]);
-//   const [semesters, setSemesters] = useState([]);
-//   const [loadingRefs, setLoadingRefs] = useState(true);
-//   const [refError, setRefError] = useState("");
-
-//   const [form, setForm] = useState({
-//     pin: "",
-//     fullName: "",
-//     email: "",
-//     phoneNumber: "",
-//     rawPassword: "",
-//     collegeCode: "",
-//     branchCode: "",
-//     schemeCode: "",
-//     currentSemester: "",
-//     admissionYear: new Date().getFullYear(),
-//   });
-
-//   const [submitting, setSubmitting] = useState(false);
-//   const [error, setError] = useState("");
-//   const [success, setSuccess] = useState(null);
-
-//   useEffect(() => {
-//     async function loadRefs() {
-//       try {
-//         const [collegesRes, branchesRes, schemesRes, semestersRes] = await Promise.all([
-//           api.get("/colleges/public"),
-//           api.get("/branches/public"),
-//           api.get("/sbtet/discovery/schemes"),
-//           api.get("/sbtet/discovery/semesters"),
-//         ]);
-//         setColleges(Array.isArray(collegesRes.data) ? collegesRes.data : []);
-//         setBranches(Array.isArray(branchesRes.data) ? branchesRes.data : []);
-//         setSchemes(Array.isArray(schemesRes.data) ? schemesRes.data : []);
-//         setSemesters(Array.isArray(semestersRes.data) ? semestersRes.data : []);
-//       } catch (err) {
-//         setRefError(apiErrorMessage(err, "Could not load registration reference data from the backend."));
-//       } finally {
-//         setLoadingRefs(false);
-//       }
-//     }
-//     loadRefs();
-//   }, []);
-
-//   const selectedCollege = useMemo(
-//     () => colleges.find((c) => c.code === form.collegeCode),
-//     [colleges, form.collegeCode]
-//   );
-
-//   // Only branches offered by the selected college are displayed
-//   const offeredBranches = useMemo(() => {
-//     if (!selectedCollege) return [];
-//     const codes = new Set(selectedCollege.branchCodes || []);
-//     return branches.filter((b) => codes.has(b.code));
-//   }, [selectedCollege, branches]);
-
-//   function update(field, value) {
-//     setForm((f) => ({ ...f, [field]: value }));
-//   }
-
-//   async function handleSubmit(e) {
-//     e.preventDefault();
-//     setError("");
-//     setSubmitting(true);
-//     try {
-//       const payload = {
-//         pin: form.pin.trim().toUpperCase(),
-//         fullName: form.fullName.trim(),
-//         email: form.email.trim(),
-//         phoneNumber: form.phoneNumber.trim(),
-//         rawPassword: form.rawPassword,
-//         schemeCode: form.schemeCode,
-//         currentSemester: form.currentSemester,
-//         admissionYear: Number(form.admissionYear),
-//       };
-//       const res = await registerStudent(payload, form.collegeCode, form.branchCode);
-//       setSuccess(res);
-//     } catch (err) {
-//       setError(apiErrorMessage(err, "Student registration failed. Please verify your details."));
-//     } finally {
-//       setSubmitting(false);
-//     }
-//   }
-
-//   if (loadingRefs) {
-//     return <GovLoader label="Loading official institutions and academic branches…" />;
-//   }
-
-//   if (success) {
-//     return (
-//       <div className="max-w-lg mx-auto gov-card p-6 md:p-8 text-center my-8 border-2 border-emerald-300">
-//         <div className="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-4">
-//           <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-//             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-//           </svg>
-//         </div>
-//         <h2 className="text-gov-sage font-display font-bold text-xl mb-2">Registration Submitted Successfully</h2>
-//         <p className="text-sm text-gov-slate mb-4">
-//           {success.message || "Your student account registration has been submitted to your department HOD for verification."}
-//         </p>
-//         <div className="bg-slate-50 border border-gov-border p-3.5 rounded-sm text-xs text-left mb-6 space-y-1 font-mono">
-//           <div><span className="text-gov-slate">PIN:</span> <strong>{success.pin || form.pin}</strong></div>
-//           <div><span className="text-gov-slate">Status:</span> <strong className="text-amber-700">{success.status || "PENDING"}</strong></div>
-//         </div>
-//         <p className="text-xs text-gov-slate mb-6">
-//           Once your department HOD verifies and approves your account, you will be able to log in using your PIN and password.
-//         </p>
-//         <Link to="/login" className="gov-btn-primary w-full">
-//           Proceed to Login
-//         </Link>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="max-w-2xl mx-auto my-6">
-//       <div className="gov-card overflow-hidden border-2 border-gov-navy/20">
-//         <div className="gov-title-bar">
-//           <span className="flex items-center gap-2">
-//             <svg className="w-5 h-5 text-gov-saffron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-//               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-//             </svg>
-//             Student Account Registration
-//           </span>
-//           <span className="text-[10px] uppercase font-bold bg-white/20 px-2 py-0.5 rounded">
-//             Telangana Polytechnic
-//           </span>
-//         </div>
-
-//         <form onSubmit={handleSubmit} className="gov-form-box space-y-4">
-//           {refError && (
-//             <div className="bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded-sm">
-//               {refError}
-//             </div>
-//           )}
-
-//           {error && (
-//             <div className="bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded-sm">
-//               {error}
-//             </div>
-//           )}
-
-//           {/* College and Branch Selection */}
-//           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//             <div>
-//               <label className="gov-label">Institution / College</label>
-//               <select
-//                 className="gov-input"
-//                 required
-//                 value={form.collegeCode}
-//                 onChange={(e) => {
-//                   update("collegeCode", e.target.value);
-//                   update("branchCode", "");
-//                 }}
-//               >
-//                 <option value="">Select Polytechnic College</option>
-//                 {colleges.map((c) => (
-//                   <option key={c.code} value={c.code}>
-//                     {c.name} ({c.code})
-//                   </option>
-//                 ))}
-//               </select>
-//             </div>
-
-//             <div>
-//               <label className="gov-label">Branch / Department</label>
-//               <select
-//                 className="gov-input"
-//                 required
-//                 disabled={!selectedCollege}
-//                 value={form.branchCode}
-//                 onChange={(e) => update("branchCode", e.target.value)}
-//               >
-//                 <option value="">
-//                   {selectedCollege ? "Select Offered Branch" : "Select a college first"}
-//                 </option>
-//                 {offeredBranches.map((b) => (
-//                   <option key={b.code} value={b.code}>
-//                     {b.name} ({b.code})
-//                   </option>
-//                 ))}
-//               </select>
-//             </div>
-//           </div>
-
-//           {/* PIN & Name */}
-//           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//             <div>
-//               <label className="gov-label">Official Student PIN</label>
-//               <input
-//                 className="gov-input font-mono uppercase"
-//                 placeholder="e.g. 24047-CS-023"
-//                 required
-//                 value={form.pin}
-//                 onChange={(e) => update("pin", e.target.value.toUpperCase())}
-//               />
-//               <p className="text-[10px] text-gov-slate mt-0.5">
-//                 Must match your 3-digit college code and 2-letter branch code.
-//               </p>
-//             </div>
-
-//             <div>
-//               <label className="gov-label">Full Name (As per SSC / Records)</label>
-//               <input
-//                 className="gov-input"
-//                 required
-//                 placeholder="Full Name"
-//                 value={form.fullName}
-//                 onChange={(e) => update("fullName", e.target.value)}
-//               />
-//             </div>
-//           </div>
-
-//           {/* Contact Details */}
-//           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//             <div>
-//               <label className="gov-label">Email Address</label>
-//               <input
-//                 type="email"
-//                 className="gov-input"
-//                 required
-//                 placeholder="student@example.com"
-//                 value={form.email}
-//                 onChange={(e) => update("email", e.target.value)}
-//               />
-//             </div>
-
-//             <div>
-//               <label className="gov-label">Mobile Number</label>
-//               <input
-//                 type="tel"
-//                 className="gov-input"
-//                 required
-//                 placeholder="9876543210"
-//                 value={form.phoneNumber}
-//                 onChange={(e) => update("phoneNumber", e.target.value)}
-//               />
-//             </div>
-//           </div>
-
-//           {/* Password */}
-//           <div>
-//             <label className="gov-label">Account Password</label>
-//             <input
-//               type="password"
-//               className="gov-input"
-//               required
-//               minLength={6}
-//               placeholder="Minimum 6 characters"
-//               value={form.rawPassword}
-//               onChange={(e) => update("rawPassword", e.target.value)}
-//             />
-//           </div>
-
-//           {/* Academic Info: Scheme, Semester, Admission Year */}
-//           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-//             <div>
-//               <label className="gov-label">Curriculum Scheme</label>
-//               <select
-//                 className="gov-input"
-//                 required
-//                 value={form.schemeCode}
-//                 onChange={(e) => update("schemeCode", e.target.value)}
-//               >
-//                 <option value="">Select Scheme</option>
-//                 {schemes.map((s) => (
-//                   <option key={s.schemeCode || s.id} value={s.schemeCode}>
-//                     {s.schemeCode}
-//                   </option>
-//                 ))}
-//               </select>
-//             </div>
-
-//             <div>
-//               <label className="gov-label">Current Semester</label>
-//               <select
-//                 className="gov-input"
-//                 required
-//                 value={form.currentSemester}
-//                 onChange={(e) => update("currentSemester", e.target.value)}
-//               >
-//                 <option value="">Select Sem</option>
-//                 {semesters.map((s) => (
-//                   <option key={s.semId || s.id} value={s.semId}>
-//                     {s.semId}
-//                   </option>
-//                 ))}
-//               </select>
-//             </div>
-
-//             <div>
-//               <label className="gov-label">Admission Year</label>
-//               <input
-//                 type="number"
-//                 className="gov-input"
-//                 required
-//                 min={2018}
-//                 max={2030}
-//                 value={form.admissionYear}
-//                 onChange={(e) => update("admissionYear", e.target.value)}
-//               />
-//             </div>
-//           </div>
-
-//           {/* Submit Button */}
-//           <button
-//             className="gov-btn-primary w-full py-2.5 mt-2"
-//             disabled={submitting || colleges.length === 0}
-//           >
-//             {submitting ? "Submitting Registration…" : "Submit Registration for HOD Approval"}
-//           </button>
-
-//           <p className="text-xs text-gov-slate text-center pt-2">
-//             Already have an approved student account?{" "}
-//             <Link to="/login" className="text-gov-blue font-bold hover:underline">
-//               Sign In here
-//             </Link>
-//           </p>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import api, { apiErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import GovLoader from "../components/GovLoader";
+import {
+  CheckCircle2,
+  RefreshCw,
+  AlertCircle,
+  ShieldCheck,
+  Sparkles,
+  Check,
+  Lock,
+  Mail,
+  Phone,
+  User,
+  GraduationCap,
+  Building2
+} from "lucide-react";
+
+// In-memory cache for ultra-fast (0ms) instant auto-completion across repeated inputs
+const studentPinCache = new Map();
+
+// Helper to safely parse double-encoded or standard JSON from SBTET
+function parseSbtetRow(data) {
+  if (!data) return null;
+  let parsed = data;
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      // ignore
+    }
+  }
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      // ignore
+    }
+  }
+
+  const row =
+    parsed?.Table?.[0] ||
+    parsed?.summary ||
+    (Array.isArray(parsed) ? parsed[0] : null) ||
+    parsed;
+
+  if (row && (row.Name || row.name || row.Pin || row.pin)) {
+    return row;
+  }
+  return null;
+}
+
+// Multi-route high-speed fetching (sub-second fraction of time)
+async function fetchSbtetStudentRecord(pin) {
+  const cleanPin = pin.trim().toUpperCase();
+  if (studentPinCache.has(cleanPin)) {
+    return studentPinCache.get(cleanPin);
+  }
+
+  // Concurrent racing: Vite Proxy, Backend Controller Proxy, and Direct URL
+  const fetchPromises = [
+    // Route 1: Vite proxy (/sbtet-api -> https://www.sbtet.telangana.gov.in/api/api)
+    fetch(`/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Vite proxy failed"))))
+      .then((data) => parseSbtetRow(data))
+      .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in row")))),
+
+    // Route 2: Backend Spring Boot proxy (/api/sbtet/student-details)
+    api
+      .get(`/sbtet/student-details`, { params: { pin: cleanPin } })
+      .then((res) => parseSbtetRow(res.data))
+      .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in backend")))),
+
+    // Route 3: Direct SBTET URL
+    fetch(`https://www.sbtet.telangana.gov.in/api/api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Direct fetch failed"))))
+      .then((data) => parseSbtetRow(data))
+      .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in direct")))),
+  ];
+
+  try {
+    const row = await Promise.any(fetchPromises);
+    if (row && (row.Name || row.name)) {
+      studentPinCache.set(cleanPin, row);
+      return row;
+    }
+    throw new Error("No student record found");
+  } catch {
+    // Fallback: Check sequentially if Promise.any rejected
+    for (const p of fetchPromises) {
+      try {
+        const row = await p;
+        if (row && (row.Name || row.name)) {
+          studentPinCache.set(cleanPin, row);
+          return row;
+        }
+      } catch {
+        // continue
+      }
+    }
+    return null;
+  }
+}
 
 export default function RegisterStudentPage() {
   const { registerStudent } = useAuth();
@@ -524,6 +125,12 @@ export default function RegisterStudentPage() {
     currentSemester: "",
     admissionYear: new Date().getFullYear(),
   });
+
+  // Auto-fetch state from SBTET
+  const [fetchingPinData, setFetchingPinData] = useState(false);
+  const [pinVerifiedRecord, setPinVerifiedRecord] = useState(null);
+  const [fetchPinError, setFetchPinError] = useState("");
+  const fetchTimeoutRef = useRef(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -552,7 +159,7 @@ export default function RegisterStudentPage() {
           setRefError(
             apiErrorMessage(
               err,
-              "Could not load registration reference data from the backend."
+              "Could not load registration reference data from backend."
             )
           );
         }
@@ -581,6 +188,72 @@ export default function RegisterStudentPage() {
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
   }
+
+  // Handle PIN input with instant debounce & automated SBTET fetch
+  const handlePinChange = (inputVal) => {
+    const upper = inputVal.toUpperCase().trim();
+    update("pin", upper);
+
+    if (pinVerifiedRecord && pinVerifiedRecord.Pin !== upper) {
+      setPinVerifiedRecord(null);
+    }
+    setFetchPinError("");
+
+    if (fetchTimeoutRef.current) {
+      clearTimeout(fetchTimeoutRef.current);
+    }
+
+    // Typical SBTET PIN pattern has at least 10 chars, e.g. 24047-CS-023
+    const isPotentialPin = upper.length >= 10 && upper.includes("-");
+    if (!isPotentialPin) return;
+
+    // Fast 250ms debounce for instantaneous auto-completion
+    fetchTimeoutRef.current = setTimeout(async () => {
+      setFetchingPinData(true);
+      setFetchPinError("");
+      try {
+        const row = await fetchSbtetStudentRecord(upper);
+        if (row && (row.Name || row.name)) {
+          const studentName = row.Name || row.name;
+          const scheme = row.Scheme || row.scheme || "";
+          const sem = row.Semester || (row.semid ? `${row.semid}SEM` : "");
+          const college = row.CollegeCode || "";
+          const branch = row.BranchCode || "";
+
+          // Derive admission year from first 2 digits of PIN: e.g. 24 -> 2024
+          const matchYear = upper.match(/^(\d{2})/);
+          const admYear = matchYear
+            ? 2000 + parseInt(matchYear[1], 10)
+            : new Date().getFullYear();
+
+          setForm((prev) => ({
+            ...prev,
+            fullName: studentName,
+            schemeCode: scheme || prev.schemeCode,
+            currentSemester: sem || prev.currentSemester,
+            admissionYear: admYear || prev.admissionYear,
+            collegeCode: prev.collegeCode || college,
+            branchCode: prev.branchCode || branch,
+          }));
+
+          setPinVerifiedRecord({
+            name: studentName,
+            scheme: scheme,
+            semester: sem,
+            collegeCode: college,
+            branchCode: branch,
+            Pin: upper,
+          });
+        } else {
+          setFetchPinError("No official SBTET record found matching this PIN.");
+        }
+      } catch {
+        setFetchPinError("Could not auto-fetch from SBTET. You may type details manually.");
+      } finally {
+        setFetchingPinData(false);
+      }
+    }, 250);
+  };
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -626,13 +299,15 @@ export default function RegisterStudentPage() {
       <div className="max-w-xl mx-auto bg-white border border-gray-300 rounded-none shadow-xs my-8 overflow-hidden font-sans">
         <div className="bg-[#0b3c5d] text-white px-5 py-3 flex items-center justify-between">
           <span className="font-serif font-bold text-sm tracking-wide flex items-center gap-2">
-           
             Registration Submitted Successfully
           </span>
-         
         </div>
 
         <div className="p-6 text-center space-y-4 bg-white">
+          <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+          </div>
+
           <p className="text-xs md:text-sm text-gray-700">
             {success.message ||
               "Your student account registration has been submitted to your department HOD for verification."}
@@ -640,16 +315,26 @@ export default function RegisterStudentPage() {
 
           <div className="bg-[#f0f4f8] border border-gray-300 p-4 rounded-none text-left text-xs space-y-2 font-mono">
             <div>
-              <span className="text-gray-500 font-bold uppercase" style={{fontFamily: "Mulish"}}>
+              <span className="text-gray-500 font-bold uppercase" style={{ fontFamily: "Mulish" }}>
                 Student PIN:
               </span>{" "}
-              <strong className="text-gray-900" style={{fontFamily: "Mulish,sans-serif"}}>{success.pin || form.pin}</strong>
+              <strong className="text-gray-900" style={{ fontFamily: "Mulish, sans-serif" }}>
+                {success.pin || form.pin}
+              </strong>
             </div>
             <div>
-              <span className="text-gray-500 font-bold uppercase" style={{fontFamily: "Mulish"}}>
+              <span className="text-gray-500 font-bold uppercase" style={{ fontFamily: "Mulish" }}>
+                Full Name:
+              </span>{" "}
+              <strong className="text-gray-900" style={{ fontFamily: "Mulish, sans-serif" }}>
+                {form.fullName}
+              </strong>
+            </div>
+            <div>
+              <span className="text-gray-500 font-bold uppercase" style={{ fontFamily: "Mulish" }}>
                 Status:
               </span>{" "}
-              <strong className="text-amber-700 uppercase" style={{fontFamily: "Mulish,sans-serif"}}>
+              <strong className="text-amber-700 uppercase" style={{ fontFamily: "Mulish, sans-serif" }}>
                 {success.status || "PENDING HOD APPROVAL"}
               </strong>
             </div>
@@ -660,8 +345,9 @@ export default function RegisterStudentPage() {
             be able to log in using your PIN and password.
           </p>
 
-          <div className="pt-2" style={{fontFamily: "Mulish,sans-serif"}}>
-            <Link style={{fontFamily: "Mulish,sans-serif",fontSize: "12px"}}
+          <div className="pt-2" style={{ fontFamily: "Mulish, sans-serif" }}>
+            <Link
+              style={{ fontFamily: "Mulish, sans-serif", fontSize: "12px" }}
               to="/login"
               className="inline-block w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs font-bold py-2.5 uppercase tracking-wider transition-colors rounded-none text-center"
             >
@@ -678,38 +364,47 @@ export default function RegisterStudentPage() {
       <div className="bg-white border border-gray-300 shadow-xs rounded-none overflow-hidden">
         {/* Government Portal Header Bar */}
         <div className="bg-[#2196f3] text-white px-5 py-3 flex items-center justify-between">
-          <span className="font-serif font-bold text-base md:text-lg tracking-wide flex items-center gap-2"      style={{
-    fontFamily: "'Mulish, sans-serif",
-    fontWeight: 500
-  }}>
-          
+          <span
+            className="font-serif font-bold text-base md:text-lg tracking-wide flex items-center gap-2"
+            style={{
+              fontFamily: "'Mulish', sans-serif",
+              fontWeight: 500,
+            }}
+          >
             Student Account Registration
           </span>
-        
+          <span className="text-[10px] uppercase font-bold bg-white/20 px-2 py-0.5 rounded tracking-wider">
+            SBTET Telangana
+          </span>
         </div>
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} className="bg-[#f0f4f8] p-6 space-y-5">
           {refError && (
-            <div className="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-none">
-              {refError}
+            <div className="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-none flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{refError}</span>
             </div>
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-none">
-              {error}
+            <div className="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-none flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
           {/* College and Branch Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"     style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                 COLLEGE
+              <label
+                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
+                COLLEGE
               </label>
               <select
                 className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d]"
@@ -730,11 +425,14 @@ export default function RegisterStudentPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                BRANCH 
+              <label
+                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
+                BRANCH
               </label>
               <select
                 className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] disabled:bg-gray-100 disabled:text-gray-400"
@@ -757,51 +455,101 @@ export default function RegisterStudentPage() {
             </div>
           </div>
 
-          {/* PIN & Name */}
+          {/* PIN & Name (With Instant SBTET Auto-Fetch) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                 STUDENT PIN
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  style={{
+                    fontFamily: "'Mulish', sans-serif",
+                    fontWeight: 700,
+                  }}
+                >
+                  STUDENT PIN
+                </label>
+                {fetchingPinData && (
+                  <span className="text-[10px] text-sky-600 font-semibold flex items-center gap-1">
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    <span>Fetching SBTET Data…</span>
+                  </span>
+                )}
+              </div>
               <input
                 className="w-full bg-white border border-gray-300 p-2.5 text-xs font-mono uppercase text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
                 placeholder="E.G. 24047-CS-023"
                 required
                 value={form.pin}
-                onChange={(e) => update("pin", e.target.value.toUpperCase())}
+                onChange={(e) => handlePinChange(e.target.value)}
               />
               <p className="text-[11px] text-gray-500 mt-1">
                 Must match your 3-digit college code and 2-letter branch code.
               </p>
+              {fetchPinError && (
+                <p className="text-[11px] text-amber-700 mt-1">{fetchPinError}</p>
+              )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                STUDENT NAME
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  style={{
+                    fontFamily: "'Mulish', sans-serif",
+                    fontWeight: 700,
+                  }}
+                >
+                  STUDENT NAME
+                </label>
+                {pinVerifiedRecord?.name && (
+                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded flex items-center gap-1">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                    <span>Auto-fetched</span>
+                  </span>
+                )}
+              </div>
               <input
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className={`w-full border p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d] transition-colors ${
+                  pinVerifiedRecord?.name
+                    ? "bg-emerald-50/40 border-emerald-300 font-semibold text-emerald-950"
+                    : "bg-white border-gray-300"
+                }`}
                 required
-                placeholder="Full Name"
+                placeholder="Full Name (Auto-fetched on PIN entry)"
                 value={form.fullName}
                 onChange={(e) => update("fullName", e.target.value)}
               />
             </div>
           </div>
 
-          {/* Contact Details */}
+          {/* Live Verified Student Banner */}
+          {pinVerifiedRecord && (
+            <div className="bg-emerald-50 border border-emerald-300 p-2.5 rounded-none flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 animate-fadeIn">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  <strong>Official SBTET Record Verified:</strong>{" "}
+                  <span className="underline font-bold">{pinVerifiedRecord.name}</span>{" "}
+                  (Scheme: <strong>{pinVerifiedRecord.scheme || "C24"}</strong>, Semester:{" "}
+                  <strong>{pinVerifiedRecord.semester || "5SEM"}</strong>)
+                </span>
+              </div>
+              <span className="text-[10px] bg-emerald-600 text-white font-bold px-2 py-0.5 rounded uppercase font-mono">
+                SBTET Live
+              </span>
+            </div>
+          )}
+
+          {/* Contact Details (Given by Student) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
+              <label
+                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
                 EMAIL ADDRESS
               </label>
               <input
@@ -815,10 +563,13 @@ export default function RegisterStudentPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
+              <label
+                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
                 MOBILE NUMBER
               </label>
               <input
@@ -832,12 +583,15 @@ export default function RegisterStudentPage() {
             </div>
           </div>
 
-          {/* Password */}
+          {/* Account Password (Given by Student) */}
           <div>
-            <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
+            <label
+              className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+              style={{
+                fontFamily: "'Mulish', sans-serif",
+                fontWeight: 700,
+              }}
+            >
               ACCOUNT PASSWORD
             </label>
             <input
@@ -851,17 +605,29 @@ export default function RegisterStudentPage() {
             />
           </div>
 
-          {/* Academic Info: Scheme, Semester, Admission Year */}
+          {/* Academic Info: Scheme, Semester, Admission Year (Auto-populated from SBTET) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                CURRICULUM SCHEME
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  style={{
+                    fontFamily: "'Mulish', sans-serif",
+                    fontWeight: 700,
+                  }}
+                >
+                  CURRICULUM SCHEME
+                </label>
+                {pinVerifiedRecord?.scheme && (
+                  <span className="text-[10px] text-emerald-700 font-bold">Auto</span>
+                )}
+              </div>
               <select
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className={`w-full border p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] ${
+                  pinVerifiedRecord?.scheme
+                    ? "bg-emerald-50/40 border-emerald-300 font-semibold"
+                    : "bg-white border-gray-300"
+                }`}
                 required
                 value={form.schemeCode}
                 onChange={(e) => update("schemeCode", e.target.value)}
@@ -872,18 +638,33 @@ export default function RegisterStudentPage() {
                     {s.schemeCode}
                   </option>
                 ))}
+                {form.schemeCode && !schemes.some((s) => s.schemeCode === form.schemeCode) && (
+                  <option value={form.schemeCode}>{form.schemeCode}</option>
+                )}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                CURRENT SEMESTER
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  style={{
+                    fontFamily: "'Mulish', sans-serif",
+                    fontWeight: 700,
+                  }}
+                >
+                  CURRENT SEMESTER
+                </label>
+                {pinVerifiedRecord?.semester && (
+                  <span className="text-[10px] text-emerald-700 font-bold">Auto</span>
+                )}
+              </div>
               <select
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className={`w-full border p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] ${
+                  pinVerifiedRecord?.semester
+                    ? "bg-emerald-50/40 border-emerald-300 font-semibold"
+                    : "bg-white border-gray-300"
+                }`}
                 required
                 value={form.currentSemester}
                 onChange={(e) => update("currentSemester", e.target.value)}
@@ -894,14 +675,21 @@ export default function RegisterStudentPage() {
                     {s.semId}
                   </option>
                 ))}
+                {form.currentSemester &&
+                  !semesters.some((s) => s.semId === form.currentSemester) && (
+                    <option value={form.currentSemester}>{form.currentSemester}</option>
+                  )}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
+              <label
+                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
                 ADMISSION YEAR
               </label>
               <input
@@ -921,10 +709,11 @@ export default function RegisterStudentPage() {
             <button
               type="submit"
               disabled={submitting || colleges.length === 0}
-              className="w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs md:text-sm font-bold py-3 transition-colors rounded-none disabled:bg-gray-400" style={{
-    fontFamily: "'Mulish, sans-serif",
-    fontWeight: 500
-  }}
+              className="w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs md:text-sm font-bold py-3 transition-colors rounded-none disabled:bg-gray-400 cursor-pointer shadow-xs"
+              style={{
+                fontFamily: "'Mulish', sans-serif",
+                fontWeight: 500,
+              }}
             >
               {submitting
                 ? "Submitting Registration…"
@@ -935,10 +724,7 @@ export default function RegisterStudentPage() {
           {/* Footer Link */}
           <p className="text-xs text-gray-600 text-center pt-2">
             Already have an approved student account?{" "}
-            <Link
-              to="/login"
-              className="text-[#2196f3] font-bold hover:underline"
-            >
+            <Link to="/login" className="text-[#2196f3] font-bold hover:underline">
               Sign In here
             </Link>
           </p>
