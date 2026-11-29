@@ -175,7 +175,9 @@ export default function ChatPage() {
 
   // Refs
   const clientRef = useRef(null);
+  const chatContainerRef = useRef(null);
   const bottomRef = useRef(null);
+  const isFirstLoadRef = useRef(true);
   const typingTimeoutRef = useRef(null);
   const imageInputRef = useRef(null);
   const docInputRef = useRef(null);
@@ -183,6 +185,9 @@ export default function ChatPage() {
   // Mentor online state
   const mentorOnline = isUserOnline(room?.mentor?.id);
   const mentorName = room?.mentor?.fullName || "Maniteja";
+  const mentorBranch = room?.mentor?.branch?.name || room?.mentor?.branchName || "Computer Engineering (CS)";
+  const mentorCollege = room?.mentor?.college?.name || room?.mentor?.collegeName || "Government Polytechnic, Masab Tank";
+  const mentorSemester = room?.mentor?.currentSemester || "Final Year (5th/6th Sem)";
   const topicTitle = room?.topic || "Academic Mentorship & Doubt Resolution";
 
   // Helper Toast
@@ -344,9 +349,26 @@ export default function ChatPage() {
     [roomId]
   );
 
-  // Scroll to bottom
+  // Fix chat window jumping down: Keep browser window fixed to top when opening chat
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [roomId]);
+
+  // Scroll chat messages container smoothly without jumping the browser page/window
+  useEffect(() => {
+    if (!chatContainerRef.current) return;
+    const el = chatContainerRef.current;
+    if (isFirstLoadRef.current) {
+      el.scrollTop = el.scrollHeight;
+      if (messages && messages.length > 0) {
+        isFirstLoadRef.current = false;
+      }
+    } else {
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   }, [messages, isTyping, systemAlerts]);
 
   // Call timer effect
@@ -1003,6 +1025,7 @@ export default function ChatPage() {
         {/* 2. CHAT CANVAS (Clean Slate PolyConnect Academic Micro-Dot Theme) */}
         {/* ================================================================= */}
         <div
+          ref={chatContainerRef}
           onClick={() => {
             setActiveReactionMsgId(null);
             setActiveMenuMsgId(null);
@@ -1729,15 +1752,15 @@ export default function ChatPage() {
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-semibold">Branch</span>
-                  <span className="font-semibold text-slate-800">CME (Computer Engineering)</span>
+                  <span className="font-semibold text-slate-800">{mentorBranch}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-semibold">Academic Year</span>
-                  <span className="font-semibold text-slate-800">Final Year (C-21 Scheme)</span>
+                  <span className="font-semibold text-slate-800">Final Year (5th / 6th Sem)</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-semibold">College</span>
-                  <span className="font-semibold text-slate-800">Govt. Polytechnic Masab Tank</span>
+                  <span className="font-semibold text-slate-800">{mentorCollege}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-semibold">ECET Rank</span>

@@ -19,7 +19,9 @@ import {
   MessageSquare,
   Pin,
   Flame,
-  Check
+  Check,
+  Building2,
+  BookOpen
 } from "lucide-react";
 import api, { apiErrorMessage } from "../../api/client";
 import GovLoader from "../../components/GovLoader";
@@ -179,7 +181,108 @@ export default function SeniorsPage() {
     }
   }
 
-  // Aggregate and merge all users & chat rooms into unified WhatsApp items
+  // Helper: Only allow Final Year students (5th & 6th semester) or Alumni mentors
+  function isFinalYearSenior(userObj, mentorProfile) {
+    const sem = (
+      mentorProfile?.semester ||
+      userObj?.currentSemester ||
+      userObj?.semester ||
+      ""
+    ).toString().trim().toUpperCase();
+
+    if (sem) {
+      // If explicitly 1st, 2nd, 3rd, or 4th semester -> EXCLUDE
+      if (
+        sem === "1" || sem === "2" || sem === "3" || sem === "4" ||
+        sem.startsWith("1") || sem.startsWith("2") || sem.startsWith("3") || sem.startsWith("4") ||
+        sem === "1SEM" || sem === "2SEM" || sem === "3SEM" || sem === "4SEM"
+      ) {
+        return false;
+      }
+      // If 5th or 6th semester -> INCLUDE
+      if (sem.includes("5") || sem.includes("6") || sem === "5SEM" || sem === "6SEM") {
+        return true;
+      }
+    }
+
+    // Check designation & bio text
+    const desig = (mentorProfile?.designation || userObj?.designation || "").toLowerCase();
+    const bio = (mentorProfile?.bio || "").toLowerCase();
+    const fullText = `${desig} ${bio}`;
+
+    if (
+      fullText.includes("1st sem") || fullText.includes("2nd sem") || fullText.includes("3rd sem") || fullText.includes("4th sem") ||
+      fullText.includes("semester 1") || fullText.includes("semester 2") || fullText.includes("semester 3") || fullText.includes("semester 4")
+    ) {
+      return false;
+    }
+
+    if (
+      fullText.includes("final") || fullText.includes("5th") || fullText.includes("6th") ||
+      fullText.includes("sem 5") || fullText.includes("sem 6") || fullText.includes("semester 5") || fullText.includes("semester 6")
+    ) {
+      return true;
+    }
+
+    // If role is ALUMNI or graduated mentor
+    if (userObj?.role === "ALUMNI" || desig.includes("alumni") || mentorProfile?.ecetRank) {
+      return true;
+    }
+
+    // Check PIN admission year: in SBTET, PIN format is [year][college]-[branch]-[roll] (e.g. 22047-CS-023)
+    const pin = userObj?.pin || userObj?.username || "";
+    const match = pin.match(/^(\d{2})\d{3}-[A-Z0-9]+-\d+/i);
+    if (match) {
+      const admYear = parseInt(match[1], 10);
+      if (admYear <= 23) return true;
+      if (admYear >= 24) return false;
+    }
+
+    return true;
+  }
+
+  function resolveBranchName(userObj, mentorProfile) {
+    const b =
+      userObj?.branch?.name ||
+      userObj?.branchName ||
+      mentorProfile?.branchName ||
+      mentorProfile?.branch?.name;
+    if (b) return b;
+    const code = userObj?.branch?.code || "";
+    if (code === "CS") return "Computer Engineering (CS)";
+    if (code === "EC") return "Electronics & Communication (EC)";
+    if (code === "EE") return "Electrical & Electronics (EE)";
+    if (code === "ME") return "Mechanical Engineering (ME)";
+    if (code === "CE") return "Civil Engineering (CE)";
+    if (code === "AI") return "AI & Machine Learning (AI)";
+    return "Computer Engineering (CS)";
+  }
+
+  function resolveCollegeName(userObj, mentorProfile) {
+    return (
+      userObj?.college?.name ||
+      userObj?.collegeName ||
+      mentorProfile?.collegeName ||
+      mentorProfile?.currentCompanyOrCollege ||
+      "Government Polytechnic, Masab Tank"
+    );
+  }
+
+  function resolveSemesterDisplay(userObj, mentorProfile) {
+    const sem = (
+      mentorProfile?.semester ||
+      userObj?.currentSemester ||
+      userObj?.semester ||
+      ""
+    ).toString().toUpperCase();
+
+    if (sem.includes("6") || (mentorProfile?.designation && mentorProfile.designation.includes("6"))) {
+      return "6th Sem (Final Year)";
+    }
+    return "5th Sem (Final Year)";
+  }
+
+  // Aggregate and merge all users & chat rooms into unified WhatsApp items (Final Year 5th & 6th Sem Only)
   const unifiedChats = useMemo(() => {
     if (!mentors || !rooms) return [];
 
@@ -192,9 +295,16 @@ export default function SeniorsPage() {
       const otherUser = r.mentor?.id === user?.id ? r.student : r.mentor;
       if (!otherUser) return;
 
-      processedUserIds.add(otherUser.id);
       const mentorProfile = mentors.find((m) => m.user?.id === otherUser.id);
+      
+      // Ensure only final year seniors or active mentorship participants
+      if (!isFinalYearSenior(otherUser, mentorProfile)) return;
+
+      processedUserIds.add(otherUser.id);
       const isOnline = isUserOnline(otherUser.id);
+      const branchName = resolveBranchName(otherUser, mentorProfile);
+      const collegeName = resolveCollegeName(otherUser, mentorProfile);
+      const semesterDisplay = resolveSemesterDisplay(otherUser, mentorProfile);
 
       list.push({
         id: `room-${r.id}`,
@@ -202,9 +312,12 @@ export default function SeniorsPage() {
         userId: otherUser.id,
         user: otherUser,
         fullName: otherUser.fullName || "Senior Mentor",
-        designation: mentorProfile?.designation || (otherUser.role === "STUDENT" ? "Polytechnic Student" : "Senior Mentor"),
-        company: mentorProfile?.currentCompanyOrCollege || "",
-        skills: mentorProfile?.skills || "",
+        designation: mentorProfile?.designation || "Final Year Senior Mentor",
+        company: collegeName,
+        collegeName: collegeName,
+        branchName: branchName,
+        semesterDisplay: semesterDisplay,
+        skills: mentorProfile?.skills || `${branchName} • ECET Guidance`,
         topic: r.topic || "Academic Mentorship",
         hasActiveRoom: true,
         isOnline: isOnline,
@@ -214,13 +327,19 @@ export default function SeniorsPage() {
       });
     });
 
-    // 2. Add remaining registered mentors / seniors who don't have an active room yet
+    // 2. Add remaining registered mentors / seniors who are in Final Year (5th & 6th Sem)
     mentors.forEach((m) => {
       const u = m.user;
       if (!u || processedUserIds.has(u.id)) return;
 
+      // Filter: Show ONLY final year students (5th and 6th semester only)
+      if (!isFinalYearSenior(u, m)) return;
+
       processedUserIds.add(u.id);
       const isOnline = isUserOnline(u.id);
+      const branchName = resolveBranchName(u, m);
+      const collegeName = resolveCollegeName(u, m);
+      const semesterDisplay = resolveSemesterDisplay(u, m);
 
       list.push({
         id: `mentor-${m.id}`,
@@ -228,13 +347,16 @@ export default function SeniorsPage() {
         userId: u.id,
         user: u,
         fullName: u.fullName || "Senior Mentor",
-        designation: m.designation || "Polytechnic Student",
-        company: m.currentCompanyOrCollege || "",
-        skills: m.skills || "",
+        designation: m.designation || `Final Year Student (${semesterDisplay})`,
+        company: collegeName,
+        collegeName: collegeName,
+        branchName: branchName,
+        semesterDisplay: semesterDisplay,
+        skills: m.skills || `${branchName} • ECET Preparation & Doubt Solving`,
         topic: m.skills ? `Mentoring: ${m.skills}` : "Available for Mentorship & Doubt Solving",
         hasActiveRoom: false,
         isOnline: isOnline,
-        lastMessage: m.skills ? `Areas: ${m.skills}` : "Tap to start WhatsApp 1-on-1 chat",
+        lastMessage: m.skills ? `Areas: ${m.skills}` : `Tap to start 1-on-1 chat with ${u.fullName?.split(" ")[0] || "Senior"}`,
         unreadCount: 0,
         mentorProfile: m,
       });
@@ -255,9 +377,10 @@ export default function SeniorsPage() {
       // Text search
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
-      const name = item.fullName.toLowerCase();
+      const name = (item.fullName || "").toLowerCase();
       const desig = (item.designation || "").toLowerCase();
-      const comp = (item.company || "").toLowerCase();
+      const comp = (item.collegeName || item.company || "").toLowerCase();
+      const branch = (item.branchName || "").toLowerCase();
       const skills = (item.skills || "").toLowerCase();
       const lastMsg = (item.lastMessage || "").toLowerCase();
 
@@ -265,6 +388,7 @@ export default function SeniorsPage() {
         name.includes(query) ||
         desig.includes(query) ||
         comp.includes(query) ||
+        branch.includes(query) ||
         skills.includes(query) ||
         lastMsg.includes(query)
       );
@@ -301,9 +425,14 @@ export default function SeniorsPage() {
             >
               <MoreVertical className="w-5 h-5" />
             </button>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-none">
-              Chats
-            </h1>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-none">
+                Senior Connect
+              </h1>
+              <p className="text-[11px] text-slate-500 font-normal mt-0.5 hidden sm:block">
+                1-on-1 Mentorship • Final Year (5th & 6th Sem) Seniors
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -427,73 +556,106 @@ export default function SeniorsPage() {
                 <div
                   key={item.id}
                   onClick={() => handleOpenChat(item.userId, item.roomId)}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-[#f5f6f6] active:bg-[#e9edef] transition-colors cursor-pointer group relative select-none"
+                  className="flex items-start gap-3.5 px-4 py-3.5 hover:bg-[#f5f6f6] active:bg-[#e9edef] transition-colors cursor-pointer group relative select-none border-b border-slate-100 last:border-b-0"
                 >
                   {/* Left Avatar with Online/Offline border ring */}
-                  <div className="relative shrink-0">
+                  <div className="relative shrink-0 mt-0.5">
                     <div
-                      className={`w-12 h-12 rounded-full bg-gradient-to-tr ${bgGradient} text-white flex items-center justify-center text-sm font-semibold tracking-wider shadow-2xs`}
+                      className={`w-12 h-12 rounded-full bg-gradient-to-tr ${bgGradient} text-white flex items-center justify-center text-sm font-semibold tracking-wider shadow-xs`}
                     >
                       {initials}
                     </div>
 
                     {/* Online status indicator dot */}
                     <span
-                      className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white ${item.isOnline ? "bg-[#25d366]" : "bg-slate-400"
-                        }`}
+                      className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                        item.isOnline ? "bg-[#25d366]" : "bg-slate-400"
+                      }`}
                       title={item.isOnline ? "Currently Online at PolyConnect" : "Offline (Email Alert Available)"}
                     />
                   </div>
 
-                  {/* Middle Contact Name & Last Message/Designation */}
-                  <div className="flex-1 min-w-0 pr-1">
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <h2 className="text-[15px] font-medium text-slate-900 truncate leading-snug group-hover:text-[#008069] transition-colors">
-                        {item.fullName}
-                      </h2>
+                  {/* Middle Contact Name, Final Year Badge, Branch & College */}
+                  <div className="flex-1 min-w-0 space-y-1">
+                    {/* Line 1: Full Name + Final Year Badge + Online Status */}
+                    <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <h2 className="text-[15px] font-semibold text-slate-900 truncate leading-snug group-hover:text-[#008069] transition-colors">
+                          {item.fullName}
+                        </h2>
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-[#008069] border border-emerald-200 text-[10.5px] font-medium px-2 py-0.5 rounded-full shrink-0">
+                          <Sparkles className="w-2.5 h-2.5 text-[#008069]" />
+                          <span>{item.semesterDisplay}</span>
+                        </span>
+                      </div>
 
-                      {/* Right Timestamp / Online pill */}
-                      <span
-                        className={`text-[11px] font-normal shrink-0 ${item.isOnline ? "text-[#25d366] font-medium" : "text-slate-400"
+                      {/* Online / Offline text status */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`text-[11px] font-medium inline-flex items-center gap-1 ${
+                            item.isOnline ? "text-[#008069]" : "text-slate-400"
                           }`}
-                      >
-                        {item.isOnline ? "Online" : "Offline"}
-                      </span>
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              item.isOnline ? "bg-[#25d366] animate-pulse" : "bg-slate-400"
+                            }`}
+                          />
+                          {item.isOnline ? "Online" : "Offline"}
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Subtitle: WhatsApp Style snippet with checkmarks */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1 min-w-0 text-[13px] text-slate-500 font-normal truncate">
+                    {/* Line 2: Branch & College Name (Prominent & Clear) */}
+                    <div className="flex items-center gap-2 text-xs text-slate-700 flex-wrap">
+                      <div className="inline-flex items-center gap-1 font-medium text-slate-800">
+                        <GraduationCap className="w-3.5 h-3.5 text-[#008069] shrink-0" />
+                        <span className="truncate">{item.branchName}</span>
+                      </div>
+                      <span className="text-slate-300 hidden sm:inline">•</span>
+                      <div className="inline-flex items-center gap-1 text-slate-600 min-w-0">
+                        <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate max-w-[280px] sm:max-w-none">{item.collegeName}</span>
+                      </div>
+                    </div>
+
+                    {/* Line 3: Last Message / Skills & Doubts Area + Action Buttons */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <div className="flex items-center gap-1.5 min-w-0 text-xs text-slate-500 truncate">
                         {item.hasActiveRoom ? (
                           <>
                             <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb] shrink-0" title="Delivered & Read" />
-                            <span className="truncate text-slate-600">{item.lastMessage}</span>
+                            <span className="truncate text-slate-700 font-normal">{item.lastMessage}</span>
                           </>
                         ) : (
-                          <span className="truncate text-slate-500">
-                            {item.designation}
-                            {item.company ? ` • ${item.company}` : ""}
+                          <span className="truncate text-slate-500 font-normal">
+                            {item.skills ? `Mentoring: ${item.skills}` : "Available for ECET guidance & diploma doubt solving"}
                           </span>
                         )}
                       </div>
 
                       {/* Right Actions: Offline Email Alert or Active Room Pill */}
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         {!item.isOnline && (
                           <button
                             type="button"
                             onClick={(e) => openOfflineEmailModal(item.mentorProfile || item, e)}
-                            className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full transition-colors font-normal shadow-2xs"
+                            className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition-colors font-medium shadow-2xs cursor-pointer"
                             title="Send Doubt Session Email Alert"
                           >
                             <Mail className="w-3 h-3 text-amber-600" />
-                            <span className="hidden sm:inline">Email Alert</span>
+                            <span>Email Alert</span>
                           </button>
                         )}
 
-                        {item.hasActiveRoom && (
-                          <span className="text-[10px] bg-emerald-50 text-[#008069] border border-emerald-200 px-1.5 py-0.2 rounded-xs uppercase font-mono">
+                        {item.hasActiveRoom ? (
+                          <span className="text-[10px] bg-emerald-50 text-[#008069] border border-emerald-200 px-2 py-0.5 rounded-full font-mono font-medium">
                             Chat #{item.roomId}
+                          </span>
+                        ) : (
+                          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#008069] font-medium group-hover:translate-x-0.5 transition-transform">
+                            <span>Chat</span>
+                            <ArrowRight className="w-3 h-3" />
                           </span>
                         )}
                       </div>
