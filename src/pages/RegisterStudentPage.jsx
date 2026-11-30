@@ -6,16 +6,7 @@ import GovLoader from "../components/GovLoader";
 import {
   CheckCircle2,
   RefreshCw,
-  AlertCircle,
-  ShieldCheck,
-  Sparkles,
-  Check,
-  Lock,
-  Mail,
-  Phone,
-  User,
-  GraduationCap,
-  Building2
+  AlertCircle
 } from "lucide-react";
 
 // In-memory cache for ultra-fast (0ms) instant auto-completion across repeated inputs
@@ -131,6 +122,7 @@ export default function RegisterStudentPage() {
   const [pinVerifiedRecord, setPinVerifiedRecord] = useState(null);
   const [fetchPinError, setFetchPinError] = useState("");
   const fetchTimeoutRef = useRef(null);
+  const activePinRef = useRef("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -193,26 +185,32 @@ export default function RegisterStudentPage() {
   const handlePinChange = (inputVal) => {
     const upper = inputVal.toUpperCase().trim();
     update("pin", upper);
+    activePinRef.current = upper;
+
+    if (fetchTimeoutRef.current) {
+      clearTimeout(fetchTimeoutRef.current);
+    }
 
     if (pinVerifiedRecord && pinVerifiedRecord.Pin !== upper) {
       setPinVerifiedRecord(null);
     }
     setFetchPinError("");
 
-    if (fetchTimeoutRef.current) {
-      clearTimeout(fetchTimeoutRef.current);
-    }
-
-    // Typical SBTET PIN pattern has at least 10 chars, e.g. 24047-CS-023
-    const isPotentialPin = upper.length >= 10 && upper.includes("-");
+    // SBTET PIN format: e.g. 24047-CS-023 or 24047-CS-008
+    const parts = upper.split("-");
+    const isPotentialPin = parts.length === 3 && parts[0].length >= 4 && parts[1].length >= 1 && parts[2].length >= 2;
     if (!isPotentialPin) return;
 
     // Fast 250ms debounce for instantaneous auto-completion
     fetchTimeoutRef.current = setTimeout(async () => {
+      if (activePinRef.current !== upper) return;
+
       setFetchingPinData(true);
       setFetchPinError("");
       try {
         const row = await fetchSbtetStudentRecord(upper);
+        if (activePinRef.current !== upper) return;
+
         if (row && (row.Name || row.name)) {
           const studentName = row.Name || row.name;
           const scheme = row.Scheme || row.scheme || "";
@@ -244,13 +242,18 @@ export default function RegisterStudentPage() {
             branchCode: branch,
             Pin: upper,
           });
+          setFetchPinError("");
         } else {
           setFetchPinError("No official SBTET record found matching this PIN.");
         }
       } catch {
-        setFetchPinError("Could not auto-fetch from SBTET. You may type details manually.");
+        if (activePinRef.current === upper) {
+          setFetchPinError("Could not auto-fetch from SBTET. You may type details manually.");
+        }
       } finally {
-        setFetchingPinData(false);
+        if (activePinRef.current === upper) {
+          setFetchingPinData(false);
+        }
       }
     }, 250);
   };
@@ -365,15 +368,18 @@ export default function RegisterStudentPage() {
         {/* Government Portal Header Bar */}
         <div className="bg-[#2196f3] text-white px-5 py-3 flex items-center justify-between">
           <span
-            className="font-serif font-bold text-base md:text-lg tracking-wide flex items-center gap-2"
+            className="text-base md:text-lg tracking-wide flex items-center gap-2"
             style={{
               fontFamily: "'Mulish', sans-serif",
-              fontWeight: 500,
+              fontWeight: 700,
             }}
           >
             Student Account Registration
           </span>
-          <span className="text-[10px] uppercase font-bold bg-white/20 px-2 py-0.5 rounded tracking-wider">
+          <span 
+            className="text-[10px] uppercase font-bold bg-white/20 px-2 py-0.5 rounded-none tracking-wider"
+            style={{ fontFamily: "'Mulish', sans-serif" }}
+          >
             SBTET Telangana
           </span>
         </div>
@@ -398,7 +404,7 @@ export default function RegisterStudentPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
                 style={{
                   fontFamily: "'Mulish', sans-serif",
                   fontWeight: 700,
@@ -407,7 +413,8 @@ export default function RegisterStudentPage() {
                 COLLEGE
               </label>
               <select
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 value={form.collegeCode}
                 onChange={(e) => {
@@ -426,7 +433,7 @@ export default function RegisterStudentPage() {
 
             <div>
               <label
-                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
                 style={{
                   fontFamily: "'Mulish', sans-serif",
                   fontWeight: 700,
@@ -435,7 +442,8 @@ export default function RegisterStudentPage() {
                 BRANCH
               </label>
               <select
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] disabled:bg-gray-100 disabled:text-gray-400"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#2196f3] disabled:bg-gray-100 disabled:text-gray-400"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 disabled={!selectedCollege}
                 value={form.branchCode}
@@ -460,7 +468,7 @@ export default function RegisterStudentPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label
-                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  className="block text-xs font-bold text-gray-700 uppercase tracking-wide"
                   style={{
                     fontFamily: "'Mulish', sans-serif",
                     fontWeight: 700,
@@ -469,31 +477,37 @@ export default function RegisterStudentPage() {
                   STUDENT PIN
                 </label>
                 {fetchingPinData && (
-                  <span className="text-[10px] text-sky-600 font-semibold flex items-center gap-1">
+                  <span
+                    className="text-[11px] text-[#2196f3] font-semibold flex items-center gap-1"
+                    style={{ fontFamily: "'Mulish', sans-serif" }}
+                  >
                     <RefreshCw className="w-3 h-3 animate-spin" />
-                    <span>Fetching SBTET Data…</span>
+                    <span>Fetching details…</span>
                   </span>
                 )}
               </div>
               <input
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs font-mono uppercase text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs font-mono uppercase text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 placeholder="E.G. 24047-CS-023"
                 required
                 value={form.pin}
                 onChange={(e) => handlePinChange(e.target.value)}
               />
-              <p className="text-[11px] text-gray-500 mt-1">
+              <p className="text-[11px] text-gray-500 mt-1" style={{ fontFamily: "'Mulish', sans-serif" }}>
                 Must match your 3-digit college code and 2-letter branch code.
               </p>
-              {fetchPinError && (
-                <p className="text-[11px] text-amber-700 mt-1">{fetchPinError}</p>
+              {!pinVerifiedRecord && fetchPinError && (
+                <p className="text-[11px] text-red-600 mt-1" style={{ fontFamily: "'Mulish', sans-serif" }}>
+                  {fetchPinError}
+                </p>
               )}
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label
-                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
+                  className="block text-xs font-bold text-gray-700 uppercase tracking-wide"
                   style={{
                     fontFamily: "'Mulish', sans-serif",
                     fontWeight: 700,
@@ -502,40 +516,42 @@ export default function RegisterStudentPage() {
                   STUDENT NAME
                 </label>
                 {pinVerifiedRecord?.name && (
-                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded flex items-center gap-1">
-                    <Check className="w-3 h-3 stroke-[3]" />
-                    <span>Auto-fetched</span>
+                  <span
+                    className="text-[11px] text-[#2196f3] font-semibold"
+                    style={{ fontFamily: "'Mulish', sans-serif" }}
+                  >
+                    (As per SBTET Records)
                   </span>
                 )}
               </div>
               <input
-                className={`w-full border p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d] transition-colors ${
-                  pinVerifiedRecord?.name
-                    ? "bg-emerald-50/40 border-emerald-300 font-semibold text-emerald-950"
-                    : "bg-white border-gray-300"
-                }`}
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
-                placeholder="Full Name (Auto-fetched on PIN entry)"
+                placeholder="Full Name"
                 value={form.fullName}
                 onChange={(e) => update("fullName", e.target.value)}
               />
             </div>
           </div>
 
-          {/* Live Verified Student Banner */}
+          {/* Official SBTET Record Strip (Government Blue Theme) */}
           {pinVerifiedRecord && (
-            <div className="bg-emerald-50 border border-emerald-300 p-2.5 rounded-none flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 animate-fadeIn">
+            <div
+              className="bg-[#e8f4fd] border border-[#b8daff] px-3.5 py-2.5 rounded-none flex items-center justify-between text-xs text-[#0b3c5d]"
+              style={{ fontFamily: "'Mulish', sans-serif" }}
+            >
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>
-                  <strong>Official SBTET Record Verified:</strong>{" "}
-                  <span className="underline font-bold">{pinVerifiedRecord.name}</span>{" "}
-                  (Scheme: <strong>{pinVerifiedRecord.scheme || "C24"}</strong>, Semester:{" "}
-                  <strong>{pinVerifiedRecord.semester || "5SEM"}</strong>)
+                <span className="font-bold text-[#0b3c5d]">Official SBTET Record:</span>
+                <span className="font-semibold text-[#004085]">
+                  {pinVerifiedRecord.name} (Scheme: {pinVerifiedRecord.scheme || "C24"}, Semester: {pinVerifiedRecord.semester || "5SEM"})
                 </span>
               </div>
-              <span className="text-[10px] bg-emerald-600 text-white font-bold px-2 py-0.5 rounded uppercase font-mono">
-                SBTET Live
+              <span
+                className="text-[10px] bg-[#2196f3] text-white font-bold px-2 py-0.5 rounded-none uppercase tracking-wider"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
+              >
+                Verified
               </span>
             </div>
           )}
@@ -544,7 +560,7 @@ export default function RegisterStudentPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
                 style={{
                   fontFamily: "'Mulish', sans-serif",
                   fontWeight: 700,
@@ -554,7 +570,8 @@ export default function RegisterStudentPage() {
               </label>
               <input
                 type="email"
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 placeholder="student@example.com"
                 value={form.email}
@@ -564,7 +581,7 @@ export default function RegisterStudentPage() {
 
             <div>
               <label
-                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
                 style={{
                   fontFamily: "'Mulish', sans-serif",
                   fontWeight: 700,
@@ -574,7 +591,8 @@ export default function RegisterStudentPage() {
               </label>
               <input
                 type="tel"
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 placeholder="9876543210"
                 value={form.phoneNumber}
@@ -586,7 +604,7 @@ export default function RegisterStudentPage() {
           {/* Account Password (Given by Student) */}
           <div>
             <label
-              className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+              className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
               style={{
                 fontFamily: "'Mulish', sans-serif",
                 fontWeight: 700,
@@ -596,7 +614,8 @@ export default function RegisterStudentPage() {
             </label>
             <input
               type="password"
-              className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+              className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#2196f3]"
+              style={{ fontFamily: "'Mulish', sans-serif" }}
               required
               minLength={6}
               placeholder="Minimum 6 characters"
@@ -608,26 +627,18 @@ export default function RegisterStudentPage() {
           {/* Academic Info: Scheme, Semester, Admission Year (Auto-populated from SBTET) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
-                  style={{
-                    fontFamily: "'Mulish', sans-serif",
-                    fontWeight: 700,
-                  }}
-                >
-                  CURRICULUM SCHEME
-                </label>
-                {pinVerifiedRecord?.scheme && (
-                  <span className="text-[10px] text-emerald-700 font-bold">Auto</span>
-                )}
-              </div>
+              <label
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
+                CURRICULUM SCHEME
+              </label>
               <select
-                className={`w-full border p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] ${
-                  pinVerifiedRecord?.scheme
-                    ? "bg-emerald-50/40 border-emerald-300 font-semibold"
-                    : "bg-white border-gray-300"
-                }`}
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 value={form.schemeCode}
                 onChange={(e) => update("schemeCode", e.target.value)}
@@ -645,26 +656,18 @@ export default function RegisterStudentPage() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  className="block text-xs font-bold text-gray-600 uppercase tracking-wide"
-                  style={{
-                    fontFamily: "'Mulish', sans-serif",
-                    fontWeight: 700,
-                  }}
-                >
-                  CURRENT SEMESTER
-                </label>
-                {pinVerifiedRecord?.semester && (
-                  <span className="text-[10px] text-emerald-700 font-bold">Auto</span>
-                )}
-              </div>
+              <label
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
+                style={{
+                  fontFamily: "'Mulish', sans-serif",
+                  fontWeight: 700,
+                }}
+              >
+                CURRENT SEMESTER
+              </label>
               <select
-                className={`w-full border p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d] ${
-                  pinVerifiedRecord?.semester
-                    ? "bg-emerald-50/40 border-emerald-300 font-semibold"
-                    : "bg-white border-gray-300"
-                }`}
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 value={form.currentSemester}
                 onChange={(e) => update("currentSemester", e.target.value)}
@@ -684,7 +687,7 @@ export default function RegisterStudentPage() {
 
             <div>
               <label
-                className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5"
+                className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5"
                 style={{
                   fontFamily: "'Mulish', sans-serif",
                   fontWeight: 700,
@@ -694,7 +697,8 @@ export default function RegisterStudentPage() {
               </label>
               <input
                 type="number"
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#0b3c5d]"
+                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 rounded-none focus:outline-none focus:border-[#2196f3]"
+                style={{ fontFamily: "'Mulish', sans-serif" }}
                 required
                 min={2018}
                 max={2030}
@@ -709,10 +713,10 @@ export default function RegisterStudentPage() {
             <button
               type="submit"
               disabled={submitting || colleges.length === 0}
-              className="w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs md:text-sm font-bold py-3 transition-colors rounded-none disabled:bg-gray-400 cursor-pointer shadow-xs"
+              className="w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs md:text-sm font-bold py-3 transition-colors rounded-none disabled:bg-gray-400 cursor-pointer shadow-xs uppercase tracking-wide"
               style={{
                 fontFamily: "'Mulish', sans-serif",
-                fontWeight: 500,
+                fontWeight: 700,
               }}
             >
               {submitting
@@ -722,7 +726,7 @@ export default function RegisterStudentPage() {
           </div>
 
           {/* Footer Link */}
-          <p className="text-xs text-gray-600 text-center pt-2">
+          <p className="text-xs text-gray-600 text-center pt-2" style={{ fontFamily: "'Mulish', sans-serif" }}>
             Already have an approved student account?{" "}
             <Link to="/login" className="text-[#2196f3] font-bold hover:underline">
               Sign In here
