@@ -13,10 +13,11 @@ export default function Layout() {
     path.startsWith("/site-map") ||
     path.startsWith("/tenders") ||
     path.startsWith("/tender") ||
-    path.startsWith("/rti");
+    path.startsWith("/rti") ||
+    path.startsWith("/ecet");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full max-w-full overflow-x-hidden relative">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full max-w-full overflow-x-clip relative">
       <GovHeader />
       <main className={isFullWidthPage ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 md:px-6 pt-2 pb-6"}>
         <Outlet />

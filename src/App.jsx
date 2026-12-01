@@ -25,6 +25,7 @@ const RtiDetailsPage = lazy(() => import("./pages/RtiDetailsPage"));
 const RtiAboutPage = lazy(() => import("./pages/RtiAboutPage"));
 const RtiObligationsPage = lazy(() => import("./pages/RtiObligationsPage"));
 const TendersPage = lazy(() => import("./pages/TendersPage"));
+const EcetPapersPage = lazy(() => import("./pages/ecet/EcetPapersPage"));
 // Student Pages (Lazy Loaded)
 const StudentDashboardPage = lazy(() => import("./pages/student/StudentDashboardPage"));
 const AttendancePage = lazy(() => import("./pages/student/AttendancePage"));
@@ -63,6 +64,9 @@ function AppRoutes() {
             <Route path="/Fee/exam" element={<FeeReceipt />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:branchCode" element={<BranchCollegesPage />} />
+            <Route path="/ecet-papers" element={<EcetPapersPage />} />
+            <Route path="/ecet" element={<Navigate to="/ecet-papers" replace />} />
+            <Route path="/student/ecet-papers" element={<Navigate to="/ecet-papers" replace />} />
             <Route path="/contact-us" element={<ContactUsPage />} />
             <Route path="/Contact-Us" element={<Navigate to="/contact-us" replace />} />
             <Route path="/sitemap" element={<SitemapPage />} />

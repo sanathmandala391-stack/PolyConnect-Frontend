@@ -20,6 +20,7 @@ export default function SitemapPage() {
     { title: "Course", path: "/courses", isDark: false },
     { title: "Disclaimer", path: "#", isDark: false },
     { title: "Downloads", path: "/circulars", isDark: false },
+    { title: "ECET Previous Question Papers (2017–2026)", path: "/ecet-papers", isDark: false },
     { title: "Events", path: "#", isDark: false },
     { title: "Examinations", path: "/halltickets", isDark: false },
     { title: "FAQ's", path: "#", isDark: false },

@@ -361,6 +361,7 @@ const NEW_GIF_URL = "/images/new.gif";
 
 // Quick Links and External Links Lists
 const QUICK_LINKS = [
+  { label: "TG ECET Previous Papers (2017–2026)", url: "/ecet-papers", internal: true },
   { label: "Diploma Results", url: "/student/results", internal: true },
   { label: "POLYCET- Results", url: "https://tgpolycet.nic.in/", internal: false },
   { label: "Polycet", url: "https://polycet.sbtet.telangana.gov.in/", internal: false },
