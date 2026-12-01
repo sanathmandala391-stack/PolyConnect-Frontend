@@ -129,7 +129,7 @@ export default function EcetPapersPage() {
           <span className="text-gray-500 select-none">/</span>
           <span className="text-[#212529] font-medium">Student Services</span>
           <span className="text-gray-500 select-none">/</span>
-          <span className="text-[#1a365d] font-bold">
+          <span className="text-[#444444]" style={{ fontWeight: "600" }}>
             ECET Previous Year Question Papers
           </span>
         </div>
@@ -168,11 +168,10 @@ export default function EcetPapersPage() {
             <button
               type="button"
               onClick={() => handleModeSwitch("year")}
-              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                mode === "year"
-                  ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
-              }`}
+              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${mode === "year"
+                ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
+                : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                }`}
             >
               Year Wise Directory
             </button>
@@ -180,11 +179,10 @@ export default function EcetPapersPage() {
             <button
               type="button"
               onClick={() => handleModeSwitch("branch")}
-              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                mode === "branch"
-                  ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
-              }`}
+              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${mode === "branch"
+                ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
+                : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                }`}
             >
               Branch Wise Directory
             </button>
@@ -192,11 +190,10 @@ export default function EcetPapersPage() {
             <button
               type="button"
               onClick={() => handleModeSwitch("all")}
-              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                mode === "all"
-                  ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
-              }`}
+              className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${mode === "all"
+                ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
+                : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                }`}
             >
               All Papers Table ({ECET_PAPERS.length})
             </button>
