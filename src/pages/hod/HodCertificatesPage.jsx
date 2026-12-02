@@ -129,65 +129,115 @@ export default function HodCertificatesPage() {
   }
 
   return (
-    <div
-      style={{ fontFamily: "'Open Sans', 'Mulish', Arial, sans-serif" }}
-      className="w-full min-h-[calc(100vh-250px)] bg-[#f8fafc] text-gray-800 pb-12"
-    >
-      {/* Government Breadcrumb */}
-      <div className="w-full bg-[#e9ecef] border-b border-[#dee2e6] min-h-[36px] flex items-center py-1.5">
-        <div className="max-w-7xl w-full mx-auto px-3 sm:px-4 md:px-6 flex flex-wrap items-center gap-1.5 text-[12.5px] sm:text-[13.5px]">
-          <Link to="/" className="text-[#212529] font-medium hover:underline">
-            Home
-          </Link>
-          <span className="text-gray-500 select-none">/</span>
-          <Link
-            to="/hod/dashboard"
-            className="text-[#212529] font-medium hover:underline"
-          >
-            College Services
-          </Link>
-          <span className="text-gray-500 select-none">/</span>
-          <span className="text-[#444444] font-semibold">
-            Bonafide &amp; Certificate Requests (HOD)
-          </span>
-        </div>
-      </div>
+    <div className="sbtet-hod-cert min-h-screen bg-[#f8f9fa] text-[#333333] w-full pb-12">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Muli:wght@400;600;700&family=Mulish:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap');
+        .sbtet-hod-cert {
+          font-family: 'Muli', 'Mulish', 'Open Sans', sans-serif;
+          -webkit-font-smoothing: antialiased;
+        }
+        .sbtet-hod-tab {
+          display: inline-block;
+          padding: 7px 13px;
+          font-size: 12.5px;
+          font-weight: 700;
+          border-radius: 4px;
+          cursor: pointer;
+          border: 1px solid #bce8f1;
+          transition: all 0.15s ease-in-out;
+        }
+        .sbtet-hod-tab-active {
+          background-color: #35A5F1;
+          color: #ffffff;
+          border-color: #35A5F1;
+        }
+        .sbtet-hod-tab-inactive {
+          background-color: #ffffff;
+          color: #35A5F1;
+        }
+        .sbtet-hod-tab-inactive:hover {
+          background-color: #f0f8ff;
+        }
+        .sbtet-hod-panel {
+          border: 1px solid #bce8f1;
+          border-radius: 4px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+          background-color: #ffffff;
+          overflow: hidden;
+        }
+        .sbtet-hod-panel-header {
+          color: #ffffff;
+          font-size: 13.5px;
+          font-family: 'Open Sans', 'Mulish', sans-serif;
+          font-weight: 600;
+          background-color: #5ca0d3;
+          padding: 8px 14px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .sbtet-hod-table {
+          width: 100%;
+          border-collapse: collapse;
+          border: 1px solid #dddddd;
+          background-color: #ffffff;
+        }
+        .sbtet-hod-table th {
+          background-color: #f5f7f9;
+          text-align: left;
+          padding: 6px 10px;
+          border: 1px solid #dddddd;
+          color: #333333;
+          font-size: 12.5px;
+          font-weight: 700;
+        }
+        .sbtet-hod-table td {
+          padding: 6px 10px;
+          border: 1px solid #dddddd;
+          font-size: 12.5px;
+          color: #333333;
+          background-color: #ffffff;
+        }
+      `}</style>
 
-      <div className="max-w-7xl w-full mx-auto px-3 sm:px-4 md:px-6 pt-4 sm:pt-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-1.5 h-6 bg-[#2e7d32] rounded-xs shrink-0" />
-            <div>
-              <h1 className="text-lg sm:text-2xl font-bold text-[#1a365d] tracking-tight m-0">
-                Department Bonafide &amp; Certificate Requests
-              </h1>
-              <p className="text-xs text-gray-600 mt-0.5">
-                Review department student applications, approve, and mark ready to automatically email collection instructions.
-              </p>
-            </div>
+      {/* Top Gray Government Sub-Header Bar */}
+      <div className="w-full bg-[#d8dadc] border-b border-[#c6c9cc] py-2 mb-4">
+        <div className="max-w-[1240px] w-full mx-auto px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-[13.5px] text-[#212529]">
+          <div className="flex flex-wrap items-center gap-1.5 font-bold">
+            <Link to="/" className="text-[#212529] hover:underline font-semibold">
+              Home
+            </Link>
+            <span className="text-[#555555]">/</span>
+            <Link to="/hod/dashboard" className="text-[#212529] hover:underline font-semibold">
+              College Services
+            </Link>
+            <span className="text-[#555555]">/</span>
+            <span>Bonafide &amp; Certificate Requests (HOD)</span>
           </div>
 
           <button
             type="button"
             onClick={() => load(false)}
-            className="self-start sm:self-auto px-3 py-1.5 text-xs bg-white border border-gray-300 text-[#1a365d] hover:bg-gray-50 font-semibold cursor-pointer"
+            className="bg-white border border-[#cccccc] text-[#333333] hover:bg-[#f0f0f0] text-[12px] font-semibold px-3 py-1 rounded-[2px] cursor-pointer"
           >
             Refresh Queue
           </button>
         </div>
+      </div>
 
-        {/* Filter Tabs + Search */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 bg-white p-3 border border-gray-300 shadow-2xs">
+      <div className="w-full max-w-[1240px] mx-auto px-3 sm:px-6 space-y-4">
+        {/* SBTET Cyan Filter Strip (Exact ConsolidatedResults style) */}
+        <div className="w-full bg-[#d7eff5] border border-[#bfe4ee] rounded-[2px] p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {STATUS_TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setFilterTab(t.id)}
-                className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                  filterTab === t.id
-                    ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                className={`sbtet-hod-tab ${
+                  filterTab === t.id ? "sbtet-hod-tab-active" : "sbtet-hod-tab-inactive"
                 }`}
               >
                 {t.label} ({counts[t.id] ?? 0})
@@ -201,90 +251,78 @@ export default function HodCertificatesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search PIN, student name, ref no..."
-              className="w-full border border-gray-300 px-3 py-1.5 text-xs text-gray-800 bg-white focus:outline-none focus:border-[#2196f3]"
+              className="w-full h-[34px] border border-[#b5c7cf] px-3 text-[13px] text-[#333333] bg-white rounded-[3px] focus:outline-none focus:border-[#007b99]"
             />
           </div>
         </div>
 
         {error && (
-          <div className="bg-red-50 border-l-4 border-red-600 px-4 py-3 text-xs text-red-900">
-            {error}
+          <div className="bg-[#f2dede] border border-[#ebccd1] text-[#a94442] px-4 py-2.5 rounded-[4px] text-[13px]">
+            <strong>Alert :</strong> {error}
           </div>
         )}
 
         {notice && (
-          <div className="bg-[#edf7ed] border-l-4 border-[#2e7d32] px-4 py-3 text-xs text-[#1e4620]">
-            {notice}
+          <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-2.5 rounded-[4px] text-[13px]">
+            <strong>Success :</strong> {notice}
           </div>
         )}
 
         {applications === null ? (
           <GovLoader label="Loading department certificate applications…" />
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-gray-300 p-8 text-center text-xs text-gray-500">
-            No certificate applications found under this filter.
+          <div className="sbtet-hod-panel">
+            <div className="sbtet-hod-panel-header">Department Certificate Queue</div>
+            <div className="p-8 text-center text-[13px] text-[#555555]">
+              No certificate applications found under this filter.
+            </div>
           </div>
         ) : (
           <div className="space-y-4">
             {filtered.map((app) => {
               const busy = processingId === app.id;
               return (
-                <div
-                  key={app.id}
-                  className="bg-white border border-gray-300 shadow-xs overflow-hidden"
-                >
-                  <div className="bg-[#1a365d] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold">
-                        {app.studentName} ({app.studentPin})
-                      </span>
-                      <span className="text-blue-200">|</span>
-                      <span>{app.certificateType}</span>
-                      <span className="text-blue-200">|</span>
-                      <span className="font-mono text-blue-100">
-                        {app.applicationNumber}
-                      </span>
-                    </div>
-
-                    <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase bg-white/15 text-white">
+                <div key={app.id} className="sbtet-hod-panel">
+                  <div className="sbtet-hod-panel-header">
+                    <span>
+                      {app.studentName} ({app.studentPin}) &mdash; {app.certificateType} &mdash; Ref: {app.applicationNumber}
+                    </span>
+                    <span className="px-2 py-0.5 text-[11px] font-bold uppercase bg-white/20 text-white rounded-[2px]">
                       {app.status.replace(/_/g, " ")}
                     </span>
                   </div>
 
-                  <div className="p-4 space-y-3 text-xs">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#f8fafc] border border-gray-200 p-3">
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Purpose</span>
-                        <span className="font-semibold text-gray-900">{app.purpose}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Semester / Academic Year</span>
-                        <span className="font-semibold text-gray-900">
-                          {app.semester || "—"} &bull; {app.academicYear || "—"}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Student Email</span>
-                        <span className="font-semibold text-gray-800 break-all">
-                          {app.studentEmail || "—"}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Student Remarks</span>
-                        <span className="text-gray-700">
-                          {app.additionalRemarks || "None"}
-                        </span>
-                      </div>
+                  <div className="p-4 bg-[#fcfcfc] space-y-3">
+                    <div className="overflow-x-auto">
+                      <table className="sbtet-hod-table">
+                        <tbody>
+                          <tr>
+                            <th className="w-[16%]">Purpose :</th>
+                            <td className="w-[34%]">{app.purpose}</td>
+                            <th className="w-[16%]">Sem / Academic Year :</th>
+                            <td className="w-[34%]">
+                              {app.semester || "—"} / {app.academicYear || "—"}
+                            </td>
+                          </tr>
+                          <tr>
+                            <th>Student Email :</th>
+                            <td>{app.studentEmail || "—"}</td>
+                            <th>Student Note :</th>
+                            <td>{app.additionalRemarks || "None"}</td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
 
-                    <CertificateStatusStepper application={app} />
+                    <div className="bg-white border border-[#dddddd] rounded-[2px] px-3 py-2">
+                      <CertificateStatusStepper application={app} />
+                    </div>
 
-                    {/* HOD Action Inputs & Controls */}
                     {app.status !== "COLLECTED" && app.status !== "REJECTED" && (
-                      <div className="border-t border-gray-200 pt-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                      <div className="pt-2 border-t border-[#dddddd] grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
                         <div className="lg:col-span-4">
-                          <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                            Collection Counter / Office Location (for Ready notification)
+                          <label className="block text-[12px] font-bold text-[#333333] mb-1">
+                            Collection Counter / Office Location :
                           </label>
                           <input
                             type="text"
@@ -293,13 +331,13 @@ export default function HodCertificatesPage() {
                               setLocationMap((m) => ({ ...m, [app.id]: e.target.value }))
                             }
                             placeholder={`Default: ${app.branchName} HOD Office / Academic Section`}
-                            className="w-full border border-gray-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#2196f3]"
+                            className="w-full h-[34px] border border-[#cccccc] rounded-[3px] px-2.5 text-[12.5px] bg-white focus:outline-none focus:border-[#5ca0d3]"
                           />
                         </div>
 
                         <div className="lg:col-span-4">
-                          <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                            HOD Remarks / Rejection Reason (Optional)
+                          <label className="block text-[12px] font-bold text-[#333333] mb-1">
+                            HOD Remarks / Rejection Reason :
                           </label>
                           <input
                             type="text"
@@ -307,8 +345,8 @@ export default function HodCertificatesPage() {
                             onChange={(e) =>
                               setRemarksMap((m) => ({ ...m, [app.id]: e.target.value }))
                             }
-                            placeholder="e.g. Bring ID card / Signed by Principal"
-                            className="w-full border border-gray-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#2196f3]"
+                            placeholder="Optional note or instructions"
+                            className="w-full h-[34px] border border-[#cccccc] rounded-[3px] px-2.5 text-[12.5px] bg-white focus:outline-none focus:border-[#5ca0d3]"
                           />
                         </div>
 
@@ -318,7 +356,7 @@ export default function HodCertificatesPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => updateStatus(app.id, "UNDER_REVIEW")}
-                              className="px-2.5 py-1.5 text-xs font-semibold bg-white border border-[#1a365d] text-[#1a365d] hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                              className="h-[34px] px-3 text-[12px] font-bold bg-white border border-[#5ca0d3] text-[#31708f] hover:bg-[#f0f8ff] rounded-[2px] cursor-pointer disabled:opacity-50"
                             >
                               Verify / Review
                             </button>
@@ -329,26 +367,20 @@ export default function HodCertificatesPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => updateStatus(app.id, "APPROVED")}
-                              className="px-2.5 py-1.5 text-xs font-semibold bg-[#0288d1] hover:bg-[#0277bd] text-white cursor-pointer disabled:opacity-50"
+                              className="h-[34px] px-3 text-[12px] font-bold bg-[#35A5F1] hover:bg-[#1e90db] text-white rounded-[2px] cursor-pointer disabled:opacity-50"
                             >
                               Approve
                             </button>
                           )}
 
-                          {["SUBMITTED", "UNDER_REVIEW", "APPROVED"].includes(
-                            app.status
-                          ) && (
+                          {["SUBMITTED", "UNDER_REVIEW", "APPROVED"].includes(app.status) && (
                             <button
                               type="button"
                               disabled={busy}
-                              onClick={() =>
-                                updateStatus(app.id, "READY_FOR_COLLECTION")
-                              }
-                              className="px-3 py-1.5 text-xs font-bold bg-[#2e7d32] hover:bg-[#1b5e20] text-white cursor-pointer disabled:opacity-50"
+                              onClick={() => updateStatus(app.id, "READY_FOR_COLLECTION")}
+                              className="h-[34px] px-3.5 text-[12.5px] font-bold bg-[#7cb342] hover:bg-[#6ea528] text-white rounded-[2px] cursor-pointer disabled:opacity-50"
                             >
-                              {busy
-                                ? "Updating..."
-                                : "Done — Ready & Email Student"}
+                              {busy ? "Updating..." : "Done — Ready & Email Student"}
                             </button>
                           )}
 
@@ -357,7 +389,7 @@ export default function HodCertificatesPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => updateStatus(app.id, "COLLECTED")}
-                              className="px-3 py-1.5 text-xs font-bold bg-[#1a365d] hover:bg-[#13294b] text-white cursor-pointer disabled:opacity-50"
+                              className="h-[34px] px-3.5 text-[12.5px] font-bold bg-[#5ca0d3] hover:bg-[#488cc0] text-white rounded-[2px] cursor-pointer disabled:opacity-50"
                             >
                               Mark Certificate Collected
                             </button>
@@ -368,7 +400,7 @@ export default function HodCertificatesPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => updateStatus(app.id, "REJECTED")}
-                              className="px-2.5 py-1.5 text-xs font-semibold bg-white border border-red-600 text-red-700 hover:bg-red-50 cursor-pointer disabled:opacity-50"
+                              className="h-[34px] px-3 text-[12px] font-bold bg-white border border-[#d9534f] text-[#d9534f] hover:bg-[#f2dede] rounded-[2px] cursor-pointer disabled:opacity-50"
                             >
                               Reject
                             </button>

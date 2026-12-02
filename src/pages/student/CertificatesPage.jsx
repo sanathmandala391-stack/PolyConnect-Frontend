@@ -21,7 +21,7 @@ const PURPOSE_PRESETS = [
   "Bus Pass / Railway Concession",
   "Passport / Identity Verification",
   "Industrial Training / Internship",
-  "Passport / Higher Education Admission",
+  "Higher Education Admission",
   "Other",
 ];
 
@@ -75,7 +75,6 @@ export default function CertificatesPage() {
     loadApplications(false);
   }, [loadApplications]);
 
-  // Keep status tracker live as HOD reviews/completes requests
   usePolling(
     () => {
       if (!document.hidden) {
@@ -141,80 +140,224 @@ export default function CertificatesPage() {
     "Registered Department";
 
   return (
-    <div
-      style={{ fontFamily: "'Open Sans', 'Mulish', Arial, sans-serif" }}
-      className="w-full min-h-[calc(100vh-250px)] bg-[#f8fafc] text-gray-800 pb-12"
-    >
-      {/* 1. Edge-to-Edge Government Breadcrumb Bar */}
-      <div className="w-full bg-[#e9ecef] border-b border-[#dee2e6] min-h-[36px] flex items-center py-1.5">
-        <div className="max-w-7xl w-full mx-auto px-3 sm:px-4 md:px-6 flex flex-wrap items-center gap-1.5 text-[12.5px] sm:text-[13.5px]">
-          <Link to="/" className="text-[#212529] font-medium hover:underline">
-            Home
-          </Link>
-          <span className="text-gray-500 select-none">/</span>
-          <Link
-            to="/student/dashboard"
-            className="text-[#212529] font-medium hover:underline"
-          >
-            Student Services
-          </Link>
-          <span className="text-gray-500 select-none">/</span>
-          <span className="text-[#444444] font-semibold">
-            Bonafide &amp; Certificate Application
-          </span>
-        </div>
-      </div>
+    <div className="sbtet-cert-wrapper min-h-screen bg-[#f8f9fa] text-[#333333] w-full pb-12">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Muli:wght@400;600;700&family=Mulish:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap');
 
-      {/* 2. Main Responsive Page Container */}
-      <div className="max-w-6xl w-full mx-auto px-3 sm:px-4 md:px-6 pt-4 sm:pt-5 space-y-4">
-        {/* Heading + Ready Notice Counter */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-1.5 h-6 bg-[#2e7d32] rounded-xs shrink-0" />
-            <div>
-              <h1 className="text-lg sm:text-2xl font-bold text-[#1a365d] tracking-tight m-0">
-                Bonafide &amp; Certificate Online Application
-              </h1>
-              <p className="text-xs text-gray-600 mt-0.5">
-                Submit official certificate requests directly to your College Department HOD with email alerts &amp; live stage tracking.
-              </p>
-            </div>
+        .sbtet-cert-wrapper {
+          font-family: 'Muli', 'Mulish', 'Open Sans', sans-serif;
+          -webkit-font-smoothing: antialiased;
+        }
+
+        .sbtet-tab-btn {
+          display: inline-block;
+          padding: 7px 14px;
+          font-family: 'Muli', 'Mulish', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          line-height: 1.4;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: all 0.15s ease-in-out;
+          border: 1px solid transparent;
+        }
+
+        .sbtet-tab-active {
+          background-color: #35A5F1 !important;
+          color: #ffffff !important;
+          border-color: #35A5F1 !important;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .sbtet-tab-inactive {
+          background-color: #ffffff !important;
+          color: #35A5F1 !important;
+          border-color: #bce8f1 !important;
+        }
+
+        .sbtet-tab-inactive:hover {
+          background-color: #f0f8ff !important;
+          text-decoration: underline;
+        }
+
+        .sbtet-panel {
+          border: 1px solid #bce8f1;
+          border-radius: 4px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+          background-color: #ffffff;
+          overflow: hidden;
+        }
+
+        .sbtet-panel-header {
+          color: #ffffff;
+          font-size: 14px;
+          font-family: 'Open Sans', 'Mulish', sans-serif;
+          font-weight: 600;
+          background-color: #5ca0d3;
+          padding: 8px 14px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .sbtet-panel-body {
+          padding: 16px;
+          background-color: #fcfcfc;
+        }
+
+        @media (min-width: 640px) {
+          .sbtet-panel-body {
+            padding: 20px;
+          }
+        }
+
+        .sbtet-form-label {
+          font-family: 'Muli', 'Mulish', sans-serif;
+          font-size: 12.5px;
+          font-weight: 700;
+          color: #333333;
+          margin-bottom: 5px;
+          display: block;
+        }
+
+        .sbtet-form-control {
+          width: 100%;
+          height: 36px;
+          padding: 6px 10px;
+          font-family: 'Muli', 'Mulish', sans-serif;
+          font-size: 13px;
+          color: #333333;
+          background-color: #ffffff;
+          border: 1px solid #cccccc;
+          border-radius: 4px;
+          outline: none;
+          box-sizing: border-box;
+          transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .sbtet-form-textarea {
+          width: 100%;
+          padding: 7px 10px;
+          font-family: 'Muli', 'Mulish', sans-serif;
+          font-size: 13px;
+          color: #333333;
+          background-color: #ffffff;
+          border: 1px solid #cccccc;
+          border-radius: 4px;
+          outline: none;
+          box-sizing: border-box;
+          transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .sbtet-form-control:focus,
+        .sbtet-form-textarea:focus {
+          border-color: #5ca0d3;
+          box-shadow: 0 0 0 2px rgba(92, 160, 211, 0.25);
+        }
+
+        .sbtet-btn-green {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          height: 36px;
+          padding: 6px 20px;
+          font-family: 'Muli', 'Mulish', sans-serif;
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #ffffff;
+          background-color: #7cb342;
+          border: none;
+          border-radius: 2px;
+          cursor: pointer;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+          transition: background-color 0.2s ease, box-shadow 0.2s ease;
+          white-space: nowrap;
+        }
+
+        .sbtet-btn-green:hover:not(:disabled) {
+          background-color: #6ea528;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+        }
+
+        .sbtet-btn-green:disabled {
+          background-color: #a3d47d;
+          cursor: not-allowed;
+          opacity: 0.75;
+        }
+
+        .sbtet-data-table {
+          width: 100%;
+          border-collapse: collapse;
+          border: 1px solid #dddddd;
+          background-color: #ffffff;
+        }
+
+        .sbtet-data-table th {
+          background-color: #f5f7f9;
+          text-align: left;
+          padding: 7px 12px;
+          border: 1px solid #dddddd;
+          color: #333333;
+          font-size: 12.5px;
+          font-weight: 700;
+        }
+
+        .sbtet-data-table td {
+          padding: 7px 12px;
+          border: 1px solid #dddddd;
+          font-size: 13px;
+          color: #333333;
+          background-color: #ffffff;
+        }
+      `}</style>
+
+      {/* Top Gray Government Sub-Header Bar (Matches HallTicketPage & FeeReceipt) */}
+      <div className="w-full bg-[#d8dadc] border-b border-[#c6c9cc] py-2 mb-4">
+        <div className="max-w-[1240px] w-full mx-auto px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-[13.5px] text-[#212529]">
+          <div className="flex flex-wrap items-center gap-1.5 font-bold">
+            <Link to="/" className="text-[#212529] hover:underline font-semibold">
+              Home
+            </Link>
+            <span className="text-[#555555]">/</span>
+            <Link to="/student/dashboard" className="text-[#212529] hover:underline font-semibold">
+              Student Services
+            </Link>
+            <span className="text-[#555555]">/</span>
+            <span className="font-bold text-[#212529]">
+              Bonafide &amp; Certificate Application
+            </span>
           </div>
 
           {readyCount > 0 && (
             <button
               type="button"
               onClick={() => setActiveTab("track")}
-              className="self-start sm:self-auto bg-[#e8f5e9] border border-[#2e7d32] text-[#1b5e20] text-xs font-bold px-3 py-1.5 cursor-pointer"
+              className="bg-[#dff0d8] border border-[#3c763d] text-[#3c763d] text-[12px] font-bold px-2.5 py-0.5 rounded-[2px] cursor-pointer"
             >
-              {readyCount} Certificate Ready for Collection &rarr;
+              {readyCount} Certificate Ready for Collection
             </button>
           )}
         </div>
+      </div>
 
-        {/* Plain Government Toolbar Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 border border-gray-300 shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Main Centered SBTET Container */}
+      <div className="w-full max-w-[1240px] mx-auto px-3 sm:px-6">
+        {/* Top SBTET Horizontal Tabs (Exact match to FeeReceipt) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
+              className={`sbtet-tab-btn ${activeTab === "apply" ? "sbtet-tab-active" : "sbtet-tab-inactive"}`}
               onClick={() => setActiveTab("apply")}
-              className={`px-3.5 py-1.5 text-xs border transition-colors cursor-pointer ${
-                activeTab === "apply"
-                  ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
-              }`}
             >
-              New Certificate Application
+              Apply for Bonafide / Certificate
             </button>
-
             <button
               type="button"
+              className={`sbtet-tab-btn ${activeTab === "track" ? "sbtet-tab-active" : "sbtet-tab-inactive"}`}
               onClick={() => setActiveTab("track")}
-              className={`px-3.5 py-1.5 text-xs border transition-colors cursor-pointer ${
-                activeTab === "track"
-                  ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
-              }`}
             >
               Track Application Status ({applications ? applications.length : 0})
             </button>
@@ -223,97 +366,85 @@ export default function CertificatesPage() {
           <button
             type="button"
             onClick={() => loadApplications(false)}
-            className="px-3 py-1.5 text-xs bg-white border border-gray-300 text-[#1a365d] hover:bg-gray-50 font-semibold cursor-pointer"
+            className="sbtet-tab-btn sbtet-tab-inactive"
           >
+            <i className="fa-solid fa-rotate mr-1.5" />
             Refresh Status
           </button>
         </div>
 
+        {/* Standard Bootstrap/SBTET Alert Messages */}
         {error && (
-          <div className="bg-red-50 border-l-4 border-red-600 px-4 py-3 text-xs text-red-900">
-            <strong>Notice:</strong> {error}
+          <div className="mb-4 bg-[#f2dede] border border-[#ebccd1] text-[#a94442] px-4 py-2.5 rounded-[4px] text-[13px]">
+            <strong>Alert :</strong> {error}
           </div>
         )}
 
         {successInfo && (
-          <div className="bg-[#edf7ed] border-l-4 border-[#2e7d32] px-4 py-3 text-xs text-[#1e4620]">
-            <div className="font-bold text-[13px]">
-              Application Submitted Successfully &mdash; Ref No: {successInfo.applicationNumber}
-            </div>
-            <p className="mt-1">
-              Your application has been routed to your <strong>{successInfo.branchName}</strong> Department HOD
-              {successInfo.assignedHodName ? ` (${successInfo.assignedHodName})` : ""}.
-              {successInfo.hodEmailNotified
-                ? " An email notification has been dispatched to your Department HOD."
-                : " It is now visible in your Department HOD's Certificate Queue."}
-            </p>
+          <div className="mb-4 bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-2.5 rounded-[4px] text-[13px]">
+            <strong>Application Submitted (Ref No: {successInfo.applicationNumber}) :</strong>{" "}
+            Routed to your <strong>{successInfo.branchName}</strong> Department HOD
+            {successInfo.assignedHodName ? ` (${successInfo.assignedHodName})` : ""}.
+            {successInfo.hodEmailNotified
+              ? " Notification email sent to your Department HOD."
+              : " Visible in your Department HOD's Certificate Requests queue."}
           </div>
         )}
 
-        {/* TAB 1: NEW APPLICATION FORM */}
+        {/* TAB 1: NEW APPLICATION PANEL (Exact SBTET Panel Style) */}
         {activeTab === "apply" && (
-          <div className="bg-white border border-gray-300 shadow-xs overflow-hidden">
-            <div className="bg-[#1a365d] text-white px-4 py-2.5 flex items-center justify-between">
-              <span className="text-[13px] sm:text-[14px] font-bold">
-                Application Form &mdash; Bonafide / Institutional Certificate
-              </span>
-              <span className="text-[11px] text-blue-100">
-                Student Login Verified
+          <div className="sbtet-panel w-full">
+            <div className="sbtet-panel-header">
+              <span>Bonafide &amp; Certificate Application Form</span>
+              <span className="text-[12px] font-normal text-white/90">
+                Pin: {user?.pin || user?.username || "—"}
               </span>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
-              {/* Applicant Particulars Table (Auto-loaded from Student Login) */}
+            <div className="sbtet-panel-body space-y-5">
+              {/* Student Particulars Classic SBTET Table */}
               <div>
-                <div className="text-xs font-bold uppercase tracking-wide text-[#1a365d] border-b border-gray-200 pb-1.5 mb-3">
-                  1. Student Particulars (As per SBTET Record)
+                <div className="text-[13px] font-bold text-[#333333] mb-2">
+                  Student Particulars :
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#f8fafc] border border-gray-300 p-3.5 text-xs">
-                  <div>
-                    <span className="text-gray-500 block text-[11px]">Student Full Name</span>
-                    <span className="font-bold text-gray-900">
-                      {user?.fullName || "—"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500 block text-[11px]">PIN / Hall Ticket Number</span>
-                    <span className="font-bold text-[#1a365d]">
-                      {user?.pin || user?.username || "—"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500 block text-[11px]">Registered Email</span>
-                    <span className="font-semibold text-gray-800 break-all">
-                      {user?.email || "—"}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="text-gray-500 block text-[11px]">College Name</span>
-                    <span className="font-bold text-gray-900">{collegeLabel}</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500 block text-[11px]">Department / Branch</span>
-                    <span className="font-bold text-gray-900">{branchLabel}</span>
-                  </div>
+                <div className="overflow-x-auto">
+                  <table className="sbtet-data-table">
+                    <tbody>
+                      <tr>
+                        <th className="w-[18%]">Student Name :</th>
+                        <td className="w-[32%] font-semibold">{user?.fullName || "—"}</td>
+                        <th className="w-[18%]">PIN Number :</th>
+                        <td className="w-[32%] font-bold text-[#007b99]">
+                          {user?.pin || user?.username || "—"}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>College Name :</th>
+                        <td>{collegeLabel}</td>
+                        <th>Branch / Dept :</th>
+                        <td>{branchLabel}</td>
+                      </tr>
+                      <tr>
+                        <th>Registered Email :</th>
+                        <td colSpan={3}>{user?.email || "—"}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
-              {/* Application Details */}
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wide text-[#1a365d] border-b border-gray-200 pb-1.5 mb-3">
-                  2. Certificate &amp; Purpose Details
-                </div>
-
+              {/* Application Input Form */}
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                      Certificate Type <span className="text-red-600">*</span>
+                    <label className="sbtet-form-label">
+                      Certificate Type : <span className="text-[#d9534f]">*</span>
                     </label>
                     <select
                       value={certificateType}
                       onChange={(e) => setCertificateType(e.target.value)}
                       required
-                      className="w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                      className="sbtet-form-control"
                     >
                       {CERTIFICATE_TYPES.map((t) => (
                         <option key={t.code} value={t.code}>
@@ -324,41 +455,41 @@ export default function CertificatesPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                      Academic Year <span className="text-red-600">*</span>
+                    <label className="sbtet-form-label">
+                      Academic Year : <span className="text-[#d9534f]">*</span>
                     </label>
                     <input
                       type="text"
                       value={academicYear}
                       onChange={(e) => setAcademicYear(e.target.value)}
-                      placeholder="e.g. 2025-2026"
+                      placeholder="2025-2026"
                       required
-                      className="w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                      className="sbtet-form-control"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                      Current Semester / Year
+                    <label className="sbtet-form-label">
+                      Current Semester / Year :
                     </label>
                     <input
                       type="text"
                       value={semester}
                       onChange={(e) => setSemester(e.target.value)}
-                      placeholder="e.g. 4SEM / II Year"
-                      className="w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                      placeholder="e.g. 5SEM"
+                      className="sbtet-form-control"
                     />
                   </div>
                 </div>
 
-                <div className="mt-4">
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Purpose of Certificate <span className="text-red-600">*</span>
+                <div>
+                  <label className="sbtet-form-label">
+                    Purpose of Certificate : <span className="text-[#d9534f]">*</span>
                   </label>
                   <select
                     value={purposePreset}
                     onChange={(e) => setPurposePreset(e.target.value)}
-                    className="w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                    className="sbtet-form-control"
                   >
                     {PURPOSE_PRESETS.map((p) => (
                       <option key={p} value={p}>
@@ -372,62 +503,64 @@ export default function CertificatesPage() {
                       type="text"
                       value={customPurpose}
                       onChange={(e) => setCustomPurpose(e.target.value)}
-                      placeholder="Enter exact purpose (e.g. Passport office submission / Hostel admission)..."
+                      placeholder="Enter exact purpose for certificate..."
                       required
-                      className="mt-2 w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                      className="sbtet-form-control mt-2"
                     />
                   )}
                 </div>
 
-                <div className="mt-4">
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Additional Remarks / Details for HOD (Optional)
+                <div>
+                  <label className="sbtet-form-label">
+                    Additional Remarks for HOD (Optional) :
                   </label>
                   <textarea
                     rows={3}
                     value={additionalRemarks}
                     onChange={(e) => setAdditionalRemarks(e.target.value)}
-                    placeholder="Optional note such as urgency, guardian name spelling preference, or supporting reference..."
-                    className="w-full border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#2196f3]"
+                    placeholder="Optional note for your department HOD..."
+                    className="sbtet-form-textarea"
                   />
                 </div>
-              </div>
 
-              {/* Official Submit Bar */}
-              <div className="pt-2 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="text-[11.5px] text-gray-600">
-                  Upon submission, an official email alert will be sent to your <strong>{branchLabel}</strong> Department HOD. You will receive an email once your certificate is ready.
-                </p>
+                <div className="pt-2 border-t border-[#dddddd] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <span className="text-[12px] text-[#555555]">
+                    Note : Submitting sends your request &amp; email notification to your <strong>{branchLabel}</strong> Department HOD.
+                  </span>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-[#1a365d] hover:bg-[#13294b] disabled:opacity-60 text-white text-xs font-bold px-5 py-2.5 cursor-pointer transition-colors shrink-0"
-                >
-                  {submitting ? "Submitting to HOD..." : "Submit Application to HOD"}
-                </button>
-              </div>
-            </form>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="sbtet-btn-green"
+                  >
+                    {submitting ? "Submitting..." : "Submit Application"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         )}
 
-        {/* TAB 2: TRACK APPLICATION STATUS (GOVERNMENT STEPPER UI) */}
+        {/* TAB 2: TRACK APPLICATION STATUS (SBTET Panel + Govt Horizontal Stepper) */}
         {activeTab === "track" && (
           <div className="space-y-4">
             {applications === null ? (
               <GovLoader label="Loading your certificate applications…" />
             ) : applications.length === 0 ? (
-              <div className="bg-white border border-gray-300 p-8 text-center space-y-3">
-                <p className="text-sm font-semibold text-gray-700">
-                  You have not submitted any bonafide or certificate applications yet.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("apply")}
-                  className="bg-[#2196f3] hover:bg-[#1976d2] text-white text-xs font-bold px-4 py-2 cursor-pointer"
-                >
-                  Apply for Bonafide / Certificate
-                </button>
+              <div className="sbtet-panel">
+                <div className="sbtet-panel-header">Application Status</div>
+                <div className="sbtet-panel-body text-center py-8 space-y-3">
+                  <p className="text-[13px] text-[#555555]">
+                    No certificate / bonafide applications found for your PIN.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("apply")}
+                    className="sbtet-btn-green"
+                  >
+                    Apply Now
+                  </button>
+                </div>
               </div>
             ) : (
               applications.map((app) => {
@@ -439,105 +572,94 @@ export default function CertificatesPage() {
                 const isRejected = app.status === "REJECTED";
 
                 return (
-                  <div
-                    key={app.id}
-                    className="bg-white border border-gray-300 shadow-xs overflow-hidden"
-                  >
-                    {/* Header Strip */}
-                    <div className="bg-[#1a365d] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px]">
-                        <span className="font-bold">{certTitle}</span>
-                        <span className="text-blue-200">|</span>
-                        <span className="font-mono text-blue-100 text-xs">
-                          Ref: {app.applicationNumber}
-                        </span>
-                      </div>
-
+                  <div key={app.id} className="sbtet-panel w-full">
+                    <div className="sbtet-panel-header">
+                      <span>
+                        {certTitle} &mdash; Ref No: {app.applicationNumber}
+                      </span>
                       <span
-                        className={`px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                        className={`px-2 py-0.5 text-[11px] font-bold rounded-[2px] uppercase ${
                           isReady
-                            ? "bg-[#2e7d32] text-white"
+                            ? "bg-[#5cb85c] text-white"
                             : isCollected
-                              ? "bg-[#0288d1] text-white"
+                              ? "bg-[#31708f] text-white"
                               : isRejected
-                                ? "bg-[#c62828] text-white"
-                                : "bg-[#f59e0b] text-[#1a202c]"
+                                ? "bg-[#d9534f] text-white"
+                                : "bg-[#f0ad4e] text-[#212529]"
                         }`}
                       >
                         {app.status.replace(/_/g, " ")}
                       </span>
                     </div>
 
-                    {/* Metadata Grid */}
-                    <div className="px-4 py-3 bg-[#f8fafc] border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">College</span>
-                        <span className="font-semibold text-gray-900">
-                          {app.collegeName} ({app.collegeCode})
-                        </span>
+                    <div className="sbtet-panel-body space-y-3">
+                      <div className="overflow-x-auto">
+                        <table className="sbtet-data-table">
+                          <tbody>
+                            <tr>
+                              <th className="w-[18%]">College :</th>
+                              <td className="w-[32%]">
+                                {app.collegeName} ({app.collegeCode})
+                              </td>
+                              <th className="w-[18%]">Department / HOD :</th>
+                              <td className="w-[32%]">
+                                {app.branchName}
+                                {app.assignedHodName ? ` (${app.assignedHodName})` : ""}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th>Purpose :</th>
+                              <td>{app.purpose}</td>
+                              <th>Semester / Year :</th>
+                              <td>
+                                {app.semester || "—"} / {app.academicYear || "—"}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
                       </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Department / HOD</span>
-                        <span className="font-semibold text-gray-900">
-                          {app.branchName}
-                          {app.assignedHodName ? ` (${app.assignedHodName})` : ""}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Purpose</span>
-                        <span className="font-semibold text-gray-900">{app.purpose}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block text-[11px]">Semester / Year</span>
-                        <span className="font-semibold text-gray-900">
-                          {app.semester || "—"} &bull; {app.academicYear || "—"}
-                        </span>
-                      </div>
-                    </div>
 
-                    {/* Visual Horizontal Status Tracker (Matches Govt NVSP Stepper) */}
-                    <div className="px-4 py-4 bg-white">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">
-                        Application Tracking Status
-                      </div>
-                      <CertificateStatusStepper application={app} />
-                    </div>
-
-                    {/* READY FOR COLLECTION OFFICIAL NOTICE BOX */}
-                    {isReady && (
-                      <div className="mx-4 mb-4 bg-[#e8f5e9] border-2 border-[#2e7d32] px-4 py-3 text-xs text-[#1b5e20]">
-                        <div className="font-bold text-[13px] flex items-center gap-2">
-                          <i className="fa-solid fa-circle-check text-[#2e7d32]" />
-                          <span>Certificate Ready — Please Collect Your Certificate</span>
+                      {/* Exact Govt Portal Green/Grey Stepper */}
+                      <div className="bg-white border border-[#dddddd] rounded-[2px] px-3 py-3">
+                        <div className="text-[12px] font-bold text-[#333333] mb-1">
+                          Application Status Tracker :
                         </div>
-                        <p className="mt-1 leading-relaxed text-[12.5px]">
-                          {app.collectionMessage ||
-                            `Please collect your ${certTitle} from your ${app.branchName} HOD Office / Academic Section, ${app.collegeName}.`}
-                        </p>
-                        {app.hodRemarks && (
-                          <p className="mt-1 text-xs text-[#256029]">
-                            <strong>HOD Remarks:</strong> {app.hodRemarks}
+                        <CertificateStatusStepper application={app} />
+                      </div>
+
+                      {/* Collection Banner when HOD completes */}
+                      {isReady && (
+                        <div className="bg-[#dff0d8] border border-[#d6e9c6] text-[#3c763d] px-4 py-3 rounded-[4px] text-[13px]">
+                          <div className="font-bold">
+                            Certificate Ready — Please Collect Your Certificate :
+                          </div>
+                          <p className="mt-1">
+                            {app.collectionMessage ||
+                              `Please collect your ${certTitle} from your ${app.branchName} HOD Office / Academic Section, ${app.collegeName}.`}
                           </p>
-                        )}
-                      </div>
-                    )}
+                          {app.hodRemarks && (
+                            <p className="mt-1 text-[12px]">
+                              <strong>HOD Remarks :</strong> {app.hodRemarks}
+                            </p>
+                          )}
+                        </div>
+                      )}
 
-                    {/* COLLECTED NOTICE */}
-                    {isCollected && (
-                      <div className="mx-4 mb-4 bg-[#e3f2fd] border border-[#0288d1] px-4 py-2.5 text-xs text-[#01579b]">
-                        <strong>Completed &amp; Collected:</strong> Your {certTitle} has been marked as collected.
-                        {app.hodRemarks ? ` Note: ${app.hodRemarks}` : ""}
-                      </div>
-                    )}
+                      {isCollected && (
+                        <div className="bg-[#d9edf7] border border-[#bce8f1] text-[#31708f] px-4 py-2.5 rounded-[4px] text-[13px]">
+                          <strong>Completed &amp; Collected :</strong> This {certTitle} has been collected.
+                          {app.hodRemarks ? ` (${app.hodRemarks})` : ""}
+                        </div>
+                      )}
 
-                    {/* REJECTED NOTICE */}
-                    {isRejected && (
-                      <div className="mx-4 mb-4 bg-[#ffebee] border border-[#c62828] px-4 py-3 text-xs text-[#b71c1c]">
-                        <strong>Application Returned by HOD:</strong>{" "}
-                        {app.hodRemarks ||
-                          "Please meet your Department HOD during working hours for clarification."}
-                      </div>
-                    )}
+                      {isRejected && (
+                        <div className="bg-[#f2dede] border border-[#ebccd1] text-[#a94442] px-4 py-2.5 rounded-[4px] text-[13px]">
+                          <strong>Returned by HOD :</strong>{" "}
+                          {app.hodRemarks ||
+                            "Please contact your Department HOD during working hours."}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })
