@@ -14,7 +14,9 @@ export default function Layout() {
     path.startsWith("/tenders") ||
     path.startsWith("/tender") ||
     path.startsWith("/rti") ||
-    path.startsWith("/ecet");
+    path.startsWith("/ecet") ||
+    path.startsWith("/student/certificates") ||
+    path.startsWith("/hod/certificates");
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full max-w-full overflow-x-clip relative">

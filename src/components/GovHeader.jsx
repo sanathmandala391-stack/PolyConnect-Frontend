@@ -329,6 +329,9 @@ export default function GovHeader() {
                       <li><Link to="/halltickets" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Hall Ticket download & Condonation Fee</Link></li>
                       <li><Link to="/Results/consolidatedResults" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Consolidated Results</Link></li>
                       <li><Link to="/student/results" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Results</Link></li>
+                      {user?.role === "STUDENT" && (
+                        <li><Link to="/student/certificates" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-semibold text-[13px] text-[#0f4c81] transition-colors">Bonafide / Certificate Application</Link></li>
+                      )}
                       <li><Link to="/ecet-papers" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">TG ECET Question Papers (2017–2026)</Link></li>
                       <li><Link to="/student/doubts" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Doubt Solver AI (ChatBot)</Link></li>
                       <li><Link to="/student/seniors" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Senior Connect (1-on-1 Mentorship)</Link></li>
@@ -382,6 +385,7 @@ export default function GovHeader() {
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/hod/dashboard" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Department HOD Dashboard</Link></li>
                       <li><Link to="/hod/approvals" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Registration Approvals</Link></li>
+                      <li><Link to="/hod/certificates" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Bonafide &amp; Certificate Requests</Link></li>
                       <li><Link to="/hod/students" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Department Students Roster</Link></li>
                       <li><Link to="/hod/attendance" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Department Attendance Register</Link></li>
                     </ul>
@@ -601,6 +605,24 @@ export default function GovHeader() {
                     >
                       Dashboard
                     </Link>
+                    {user.role === "STUDENT" && (
+                      <Link
+                        to="/student/certificates"
+                        onClick={() => setProfileOpen(false)}
+                        className="block px-4 py-2.5 text-[13px] font-semibold text-[#0f4c81] hover:bg-slate-100 transition-colors"
+                      >
+                        Bonafide / Certificates
+                      </Link>
+                    )}
+                    {user.role === "HOD" && (
+                      <Link
+                        to="/hod/certificates"
+                        onClick={() => setProfileOpen(false)}
+                        className="block px-4 py-2.5 text-[13px] font-semibold text-[#0f4c81] hover:bg-slate-100 transition-colors"
+                      >
+                        Certificate Requests
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -720,6 +742,9 @@ export default function GovHeader() {
                       <Link to="/halltickets" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Hall Ticket download & Condonation Fee</Link>
                       <Link to="/Results/consolidatedResults" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Consolidated Results</Link>
                       <Link to="/student/results" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Results</Link>
+                      {user?.role === "STUDENT" && (
+                        <Link to="/student/certificates" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-semibold text-[13px] text-[#0f4c81] transition-colors">Bonafide / Certificate Application</Link>
+                      )}
                       <Link to="/ecet-papers" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-semibold text-[13px] text-[#0f4c81] transition-colors">TG ECET Question Papers (2017–2026)</Link>
                       <Link to="/student/doubts" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Doubt Solver AI (ChatBot)</Link>
                       <Link to="/student/seniors" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Senior Connect (1-on-1 Mentorship)</Link>
@@ -783,6 +808,7 @@ export default function GovHeader() {
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
                       <Link to="/hod/dashboard" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Department HOD Dashboard</Link>
                       <Link to="/hod/approvals" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Student Registration Approvals</Link>
+                      <Link to="/hod/certificates" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Bonafide &amp; Certificate Requests</Link>
                       <Link to="/hod/students" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Department Students Roster</Link>
                       <Link to="/hod/attendance" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Department Attendance Register</Link>
                     </div>

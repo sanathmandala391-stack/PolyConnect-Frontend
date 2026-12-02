@@ -316,6 +316,7 @@ export default function HodDashboardPage() {
     totalStudentsCount,
     detentionRiskCount,
     pendingApprovalsCount,
+    pendingCertificatesCount,
     departmentAverageAttendance,
   } = data;
 
@@ -352,6 +353,12 @@ export default function HodDashboardPage() {
             >
              
               <span>Review Pending ({pendingApprovalsCount ?? 0})</span>
+            </Link>
+            <Link
+              to="/hod/certificates"
+              className="inline-flex items-center gap-2 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-xs px-3.5 py-2.5 rounded shadow transition-colors"
+            >
+              <span>Certificate Requests ({pendingCertificatesCount ?? 0})</span>
             </Link>
             <Link
               to="/hod/attendance"

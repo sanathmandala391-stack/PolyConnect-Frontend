@@ -35,12 +35,14 @@ const CommunityPage = lazy(() => import("./pages/student/CommunityPage"));
 const DoubtsPage = lazy(() => import("./pages/student/DoubtsPage"));
 const SeniorsPage = lazy(() => import("./pages/student/SeniorsPage"));
 const ChatPage = lazy(() => import("./pages/student/ChatPage"));
+const CertificatesPage = lazy(() => import("./pages/student/CertificatesPage"));
 
 // HOD Pages (Lazy Loaded)
 const HodDashboardPage = lazy(() => import("./pages/hod/HodDashboardPage"));
 const HodApprovalsPage = lazy(() => import("./pages/hod/HodApprovalsPage"));
 const HodStudentsPage = lazy(() => import("./pages/hod/HodStudentsPage"));
 const HodAttendancePage = lazy(() => import("./pages/hod/HodAttendancePage"));
+const HodCertificatesPage = lazy(() => import("./pages/hod/HodCertificatesPage"));
 
 // Admin Pages (Lazy Loaded)
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
@@ -153,6 +155,14 @@ function AppRoutes() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/student/certificates"
+              element={
+                <ProtectedRoute role="STUDENT">
+                  <CertificatesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* HOD Protected Routes */}
             <Route
@@ -184,6 +194,14 @@ function AppRoutes() {
               element={
                 <ProtectedRoute role="HOD">
                   <HodAttendancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/hod/certificates"
+              element={
+                <ProtectedRoute role="HOD">
+                  <HodCertificatesPage />
                 </ProtectedRoute>
               }
             />

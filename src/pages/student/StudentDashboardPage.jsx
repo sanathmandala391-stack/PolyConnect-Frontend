@@ -420,7 +420,15 @@ export default function StudentDashboardPage() {
           <i className="fa-solid fa-compass text-[#35a5f1]" />
           Direct Academic Services &amp; Shortcuts
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs">
+          <Link
+            to="/student/certificates"
+            className="p-3 border border-slate-200 rounded hover:border-[#35a5f1] hover:bg-sky-50/40 transition-all block text-center group"
+          >
+            <i className="fa-solid fa-certificate text-[#2e7d32] group-hover:text-[#0f2a4a] text-base mb-1 block" />
+            <span className="font-bold text-[#0f2a4a] block mb-0.5">Bonafide / Cert</span>
+            <span className="text-slate-500 text-[10px]">Apply &amp; track</span>
+          </Link>
           <Link
             to="/ecet-papers"
             className="p-3 border border-slate-200 rounded hover:border-[#35a5f1] hover:bg-sky-50/40 transition-all block text-center group"
