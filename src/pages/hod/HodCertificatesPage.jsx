@@ -281,9 +281,19 @@ export default function HodCertificatesPage() {
           <div className="space-y-4">
             {filtered.map((app) => {
               const busy = processingId === app.id;
+              const isCollected = app.status === "COLLECTED";
               return (
-                <div key={app.id} className="sbtet-hod-panel">
-                  <div className="sbtet-hod-panel-header">
+                <div
+                  key={app.id}
+                  className={`sbtet-hod-panel ${
+                    isCollected ? "!border-[#b5bac0] opacity-95" : ""
+                  }`}
+                >
+                  <div
+                    className={`sbtet-hod-panel-header ${
+                      isCollected ? "!bg-[#7a8188]" : ""
+                    }`}
+                  >
                     <span>
                       {app.studentName} ({app.studentPin}) &mdash; {app.certificateType} &mdash; Ref: {app.applicationNumber}
                     </span>
@@ -292,7 +302,7 @@ export default function HodCertificatesPage() {
                     </span>
                   </div>
 
-                  <div className="p-4 bg-[#fcfcfc] space-y-3">
+                  <div className={`p-4 space-y-3 ${isCollected ? "bg-[#f2f3f5]" : "bg-[#fcfcfc]"}`}>
                     <div className="overflow-x-auto">
                       <table className="sbtet-hod-table">
                         <tbody>

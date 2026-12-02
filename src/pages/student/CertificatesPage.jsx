@@ -572,8 +572,17 @@ export default function CertificatesPage() {
                 const isRejected = app.status === "REJECTED";
 
                 return (
-                  <div key={app.id} className="sbtet-panel w-full">
-                    <div className="sbtet-panel-header">
+                  <div
+                    key={app.id}
+                    className={`sbtet-panel w-full ${
+                      isCollected ? "!border-[#b5bac0] opacity-95" : ""
+                    }`}
+                  >
+                    <div
+                      className={`sbtet-panel-header ${
+                        isCollected ? "!bg-[#7a8188]" : ""
+                      }`}
+                    >
                       <span>
                         {certTitle} &mdash; Ref No: {app.applicationNumber}
                       </span>
@@ -582,7 +591,7 @@ export default function CertificatesPage() {
                           isReady
                             ? "bg-[#5cb85c] text-white"
                             : isCollected
-                              ? "bg-[#31708f] text-white"
+                              ? "bg-[#5c636a] text-white"
                               : isRejected
                                 ? "bg-[#d9534f] text-white"
                                 : "bg-[#f0ad4e] text-[#212529]"
@@ -592,7 +601,11 @@ export default function CertificatesPage() {
                       </span>
                     </div>
 
-                    <div className="sbtet-panel-body space-y-3">
+                    <div
+                      className={`sbtet-panel-body space-y-3 ${
+                        isCollected ? "!bg-[#f2f3f5]" : ""
+                      }`}
+                    >
                       <div className="overflow-x-auto">
                         <table className="sbtet-data-table">
                           <tbody>
@@ -619,7 +632,7 @@ export default function CertificatesPage() {
                         </table>
                       </div>
 
-                      {/* Exact Govt Portal Green/Grey Stepper */}
+                      {/* Exact Govt Portal Green/Grey/Ash Stepper */}
                       <div className="bg-white border border-[#dddddd] rounded-[2px] px-3 py-3">
                         <div className="text-[12px] font-bold text-[#333333] mb-1">
                           Application Status Tracker :
@@ -646,8 +659,8 @@ export default function CertificatesPage() {
                       )}
 
                       {isCollected && (
-                        <div className="bg-[#d9edf7] border border-[#bce8f1] text-[#31708f] px-4 py-2.5 rounded-[4px] text-[13px]">
-                          <strong>Completed &amp; Collected :</strong> This {certTitle} has been collected.
+                        <div className="bg-[#e6e8ea] border border-[#c8cdd2] text-[#495057] px-4 py-2.5 rounded-[4px] text-[13px]">
+                          <strong>Completed &amp; Collected :</strong> This {certTitle} has been collected and closed.
                           {app.hodRemarks ? ` (${app.hodRemarks})` : ""}
                         </div>
                       )}

@@ -60,10 +60,11 @@ export default function CertificateStatusStepper({ application }) {
   } = application;
 
   const isRejected = status === "REJECTED";
+  const isCollected = status === "COLLECTED";
   const isUnderReview = ["UNDER_REVIEW", "APPROVED", "READY_FOR_COLLECTION", "COLLECTED"].includes(status);
   const isApproved = ["APPROVED", "READY_FOR_COLLECTION", "COLLECTED"].includes(status);
   const isReady = ["READY_FOR_COLLECTION", "COLLECTED"].includes(status);
-  const isCollected = status === "COLLECTED";
+  const completedNodeState = isCollected ? "ash" : "done";
 
   const steps = isRejected
     ? [
@@ -97,7 +98,7 @@ export default function CertificateStatusStepper({ application }) {
           key: "submitted",
           title: "Submitted",
           subtitle: formatDateIndia(submittedAt) || "Completed",
-          state: "done",
+          state: completedNodeState,
         },
         {
           key: "forwarded",
@@ -106,7 +107,7 @@ export default function CertificateStatusStepper({ application }) {
             formatDateIndia(forwardedToHodAt || submittedAt) ||
             assignedHodName ||
             `${branchName || "Dept"} HOD`,
-          state: "done",
+          state: completedNodeState,
         },
         {
           key: "review",
@@ -116,7 +117,7 @@ export default function CertificateStatusStepper({ application }) {
             : assignedHodName
               ? `With ${assignedHodName}`
               : "Awaiting HOD Action",
-          state: isUnderReview ? "done" : "pending",
+          state: isUnderReview ? completedNodeState : "pending",
         },
         {
           key: "approved",
@@ -124,7 +125,7 @@ export default function CertificateStatusStepper({ application }) {
           subtitle: isApproved
             ? formatDateIndia(approvedAt || readyAt) || "Approved"
             : "Under Verification",
-          state: isApproved ? "done" : "pending",
+          state: isApproved ? completedNodeState : "pending",
         },
         {
           key: "ready",
@@ -138,7 +139,7 @@ export default function CertificateStatusStepper({ application }) {
             : isReady
               ? formatDateIndia(readyAt) || applicationNumber
               : "Pending HOD Completion",
-          state: isReady ? "done" : "pending",
+          state: isReady ? completedNodeState : "pending",
         },
       ];
 
@@ -147,7 +148,9 @@ export default function CertificateStatusStepper({ application }) {
       <div className="min-w-[640px] relative flex items-start justify-between">
         {/* Horizontal connecting baseline centered on circle icons */}
         <div
-          className="absolute top-[19px] left-[8%] right-[8%] h-[2px] bg-[#bdbdbd] z-0"
+          className={`absolute top-[19px] left-[8%] right-[8%] h-[2px] z-0 ${
+            isCollected ? "bg-[#b0b5ba]" : "bg-[#bdbdbd]"
+          }`}
           aria-hidden="true"
         />
 
@@ -155,16 +158,20 @@ export default function CertificateStatusStepper({ application }) {
           const circleClass =
             step.state === "done"
               ? "bg-[#00b020]"
-              : step.state === "rejected"
-                ? "bg-[#dc2626]"
-                : "bg-[#9e9e9e]";
+              : step.state === "ash"
+                ? "bg-[#7d848b]"
+                : step.state === "rejected"
+                  ? "bg-[#dc2626]"
+                  : "bg-[#9e9e9e]";
 
           const labelColor =
             step.state === "rejected"
               ? "text-[#b91c1c]"
-              : step.state === "done"
-                ? "text-[#1f2937]"
-                : "text-[#4b5563]";
+              : step.state === "ash"
+                ? "text-[#555b61]"
+                : step.state === "done"
+                  ? "text-[#1f2937]"
+                  : "text-[#4b5563]";
 
           return (
             <div
@@ -174,7 +181,7 @@ export default function CertificateStatusStepper({ application }) {
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center shadow-2xs ring-4 ring-white ${circleClass}`}
               >
-                {step.state === "done" && <GreenCheckIcon />}
+                {(step.state === "done" || step.state === "ash") && <GreenCheckIcon />}
                 {step.state === "rejected" && <RejectedIcon />}
                 {step.state === "pending" && <GreyPendingIcon />}
               </div>
