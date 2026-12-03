@@ -26,6 +26,7 @@ const RtiAboutPage = lazy(() => import("./pages/RtiAboutPage"));
 const RtiObligationsPage = lazy(() => import("./pages/RtiObligationsPage"));
 const TendersPage = lazy(() => import("./pages/TendersPage"));
 const EcetPapersPage = lazy(() => import("./pages/ecet/EcetPapersPage"));
+const PolyConnectFeaturesPage = lazy(() => import("./pages/PolyConnectFeaturesPage"));
 // Student Pages (Lazy Loaded)
 const StudentDashboardPage = lazy(() => import("./pages/student/StudentDashboardPage"));
 const AttendancePage = lazy(() => import("./pages/student/AttendancePage"));
@@ -69,6 +70,9 @@ function AppRoutes() {
             <Route path="/ecet-papers" element={<EcetPapersPage />} />
             <Route path="/ecet" element={<Navigate to="/ecet-papers" replace />} />
             <Route path="/student/ecet-papers" element={<Navigate to="/ecet-papers" replace />} />
+            <Route path="/features" element={<PolyConnectFeaturesPage />} />
+            <Route path="/new-features" element={<PolyConnectFeaturesPage />} />
+            <Route path="/why-polyconnect" element={<PolyConnectFeaturesPage />} />
             <Route path="/contact-us" element={<ContactUsPage />} />
             <Route path="/Contact-Us" element={<Navigate to="/contact-us" replace />} />
             <Route path="/sitemap" element={<SitemapPage />} />

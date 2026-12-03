@@ -181,6 +181,41 @@ export default function RegisterStudentPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  // Helper: extract 3-digit college code and branch code from SBTET PIN (e.g. 24047-CS-023 -> 047, CS)
+  const extractPinParts = (pinVal) => {
+    const match = String(pinVal || "")
+      .trim()
+      .toUpperCase()
+      .match(/^(\d{2})(\d{3})-([A-Z]{2,4})-(\d{3,4})$/);
+    if (!match) return null;
+    return {
+      yearPrefix: match[1],
+      collegeCode: match[2],
+      branchCode: match[3],
+      rollNumber: match[4],
+    };
+  };
+
+  // Validate whether the typed PIN's college/branch code exists in registered colleges and matches selections (even before full PIN finish)
+  const getPinCollegeValidationError = (pinVal, selectedCollegeCode, selectedBranchCode) => {
+    const clean = String(pinVal || "").trim().toUpperCase();
+    const collegePrefixMatch = clean.match(/^\d{2}(\d{3})/);
+    if (collegePrefixMatch) {
+      const pinCollegeCode = collegePrefixMatch[1];
+      if (colleges.length > 0 && !colleges.some((c) => c.code === pinCollegeCode)) {
+        return `Student Not Found — College code '${pinCollegeCode}' in PIN is not available on this portal.`;
+      }
+      if (selectedCollegeCode && pinCollegeCode !== selectedCollegeCode) {
+        return `Student Not Found — College code '${selectedCollegeCode}' and Student PIN college code '${pinCollegeCode}' do not match.`;
+      }
+    }
+    const branchMatch = clean.match(/^\d{2}\d{3}-([A-Z]{2,4})(?:-|$)/);
+    if (branchMatch && selectedBranchCode && branchMatch[1] !== selectedBranchCode.toUpperCase()) {
+      return `Student Not Found — Selected branch '${selectedBranchCode}' and Student PIN branch '${branchMatch[1]}' do not match.`;
+    }
+    return "";
+  };
+
   // Handle PIN input with instant debounce & automated SBTET fetch
   const handlePinChange = (inputVal) => {
     const upper = inputVal.toUpperCase().trim();
@@ -194,7 +229,14 @@ export default function RegisterStudentPage() {
     if (pinVerifiedRecord && pinVerifiedRecord.Pin !== upper) {
       setPinVerifiedRecord(null);
     }
+    setFetchingPinData(false);
     setFetchPinError("");
+
+    const mismatchErr = getPinCollegeValidationError(upper, form.collegeCode, form.branchCode);
+    if (mismatchErr) {
+      setFetchPinError(mismatchErr);
+      return;
+    }
 
     // SBTET PIN format: e.g. 24047-CS-023 or 24047-CS-008
     const parts = upper.split("-");
@@ -215,8 +257,15 @@ export default function RegisterStudentPage() {
           const studentName = row.Name || row.name;
           const scheme = row.Scheme || row.scheme || "";
           const sem = row.Semester || (row.semid ? `${row.semid}SEM` : "");
-          const college = row.CollegeCode || "";
-          const branch = row.BranchCode || "";
+          const college = row.CollegeCode || extractPinParts(upper)?.collegeCode || "";
+          const branch = row.BranchCode || extractPinParts(upper)?.branchCode || "";
+
+          const postFetchErr = getPinCollegeValidationError(upper, form.collegeCode, form.branchCode);
+          if (postFetchErr) {
+            setPinVerifiedRecord(null);
+            setFetchPinError(postFetchErr);
+            return;
+          }
 
           // Derive admission year from first 2 digits of PIN: e.g. 24 -> 2024
           const matchYear = upper.match(/^(\d{2})/);
@@ -244,11 +293,11 @@ export default function RegisterStudentPage() {
           });
           setFetchPinError("");
         } else {
-          setFetchPinError("No official SBTET record found matching this PIN.");
+          setFetchPinError("Student Not Found — no official SBTET record matching this PIN.");
         }
       } catch {
         if (activePinRef.current === upper) {
-          setFetchPinError("Could not auto-fetch from SBTET. You may type details manually.");
+          setFetchPinError("Student Not Found in SBTET auto-fetch. Check PIN or verify details.");
         }
       } finally {
         if (activePinRef.current === upper) {
@@ -261,10 +310,25 @@ export default function RegisterStudentPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    const cleanPin = form.pin.trim().toUpperCase();
+    const parsedPin = extractPinParts(cleanPin);
+    if (!parsedPin) {
+      setError("Invalid Student PIN format. Required format: YYCCC-BB-NNN (e.g. 24047-CS-023).");
+      return;
+    }
+    const pinCollegeErr = getPinCollegeValidationError(cleanPin, form.collegeCode, form.branchCode);
+    if (pinCollegeErr) {
+      setError(pinCollegeErr);
+      return;
+    }
+    if (form.branchCode && parsedPin.branchCode !== form.branchCode.toUpperCase()) {
+      setError(`Student Not Found — PIN branch code '${parsedPin.branchCode}' does not match selected branch '${form.branchCode}'.`);
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
-        pin: form.pin.trim().toUpperCase(),
+        pin: cleanPin,
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phoneNumber: form.phoneNumber.trim(),
@@ -418,8 +482,16 @@ export default function RegisterStudentPage() {
                 required
                 value={form.collegeCode}
                 onChange={(e) => {
-                  update("collegeCode", e.target.value);
+                  const nextCollege = e.target.value;
+                  update("collegeCode", nextCollege);
                   update("branchCode", "");
+                  if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
+                  setFetchingPinData(false);
+                  if (form.pin) {
+                    const errMsg = getPinCollegeValidationError(form.pin, nextCollege, "");
+                    setFetchPinError(errMsg);
+                    if (errMsg) setPinVerifiedRecord(null);
+                  }
                 }}
               >
                 <option value="">Select Polytechnic College</option>
@@ -447,7 +519,17 @@ export default function RegisterStudentPage() {
                 required
                 disabled={!selectedCollege}
                 value={form.branchCode}
-                onChange={(e) => update("branchCode", e.target.value)}
+                onChange={(e) => {
+                  const nextBranch = e.target.value;
+                  update("branchCode", nextBranch);
+                  if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
+                  setFetchingPinData(false);
+                  if (form.pin) {
+                    const errMsg = getPinCollegeValidationError(form.pin, form.collegeCode, nextBranch);
+                    setFetchPinError(errMsg);
+                    if (errMsg) setPinVerifiedRecord(null);
+                  }
+                }}
               >
                 <option value="">
                   {selectedCollege
@@ -474,7 +556,7 @@ export default function RegisterStudentPage() {
                     fontWeight: 700,
                   }}
                 >
-                  STUDENT PIN
+                  STUDENT PIN <span className="text-red-600 font-bold" aria-hidden="true">*</span>
                 </label>
                 {fetchingPinData && (
                   <span
@@ -497,8 +579,8 @@ export default function RegisterStudentPage() {
               <p className="text-[11px] text-gray-500 mt-1" style={{ fontFamily: "'Mulish', sans-serif" }}>
                 Must match your 3-digit college code and 2-letter branch code.
               </p>
-              {!pinVerifiedRecord && fetchPinError && (
-                <p className="text-[11px] text-red-600 mt-1" style={{ fontFamily: "'Mulish', sans-serif" }}>
+              {fetchPinError && (
+                <p className="text-[11px] font-semibold text-red-600 mt-1" style={{ fontFamily: "'Mulish', sans-serif" }}>
                   {fetchPinError}
                 </p>
               )}
@@ -534,27 +616,6 @@ export default function RegisterStudentPage() {
               />
             </div>
           </div>
-
-          {/* Official SBTET Record Strip (Government Blue Theme) */}
-          {pinVerifiedRecord && (
-            <div
-              className="bg-[#e8f4fd] border border-[#b8daff] px-3.5 py-2.5 rounded-none flex items-center justify-between text-xs text-[#0b3c5d]"
-              style={{ fontFamily: "'Mulish', sans-serif" }}
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#0b3c5d]">Official SBTET Record:</span>
-                <span className="font-semibold text-[#004085]">
-                  {pinVerifiedRecord.name} (Scheme: {pinVerifiedRecord.scheme || "C24"}, Semester: {pinVerifiedRecord.semester || "5SEM"})
-                </span>
-              </div>
-              <span
-                className="text-[10px] bg-[#2196f3] text-white font-bold px-2 py-0.5 rounded-none uppercase tracking-wider"
-                style={{ fontFamily: "'Mulish', sans-serif" }}
-              >
-                Verified
-              </span>
-            </div>
-          )}
 
           {/* Contact Details (Given by Student) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

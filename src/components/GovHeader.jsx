@@ -6,6 +6,22 @@ import sbtetCommisioner from "../images/sbtet-commisioner.jpg";
 import sbtetSec from "../images/sbtet-sec.jpg";
 import sbtetRising from "../images/sbtet-rising.jpg";
 import sbtetlogo from "../images/sb-1.jpg";
+import newGif from "../images/new.gif";
+
+const NEW_FEATURES_LINKS = [
+  { label: "Unified Student Dashboard", to: "/student/dashboard", isNew: true },
+  { label: "TG-ECET Question Papers (2017–2026)", to: "/ecet-papers", isNew: true },
+  { label: "Attendance 75% Target Predictor", to: "/student/attendance", isNew: true },
+  { label: "SBTET Student Helpdesk (Offline Cached)", to: "/student/dashboard", isNew: true },
+  { label: "Online Bonafide & Certificate Tracking", to: "/student/certificates", isNew: true },
+  { label: "Automatic Result Release Detection & Email Alerts", to: "/student/results", isNew: true },
+  { label: "AI Doubt Solver (PDF & Image Support)", to: "/student/doubts", isNew: true },
+  { label: "Senior Connect (1-on-1 Mentorship)", to: "/student/seniors", isNew: true },
+  { label: "Statewide Polytechnic Community Forums", to: "/student/community", isNew: false },
+  { label: "HOD Student Roster & Live CGPA/Backlog Sorting", to: "/hod/students", isNew: true },
+  { label: "Fast Official Circulars Archive with Local Cache", to: "/circulars", isNew: false },
+  { label: "Why PolyConnect? (All Features Overview)", to: "/features", isNew: true },
+];
 
 function useExternalAssets() {
   useEffect(() => {
@@ -419,8 +435,28 @@ export default function GovHeader() {
                 <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
-                <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
+              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font max-h-[75vh] overflow-y-auto">
+                <div className="max-w-7xl mx-auto grid grid-cols-4 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
+                  <div>
+                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide flex items-center gap-1.5" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
+                      <span>NEW FEATURES</span>
+                    </div>
+                    <ul className="divide-y divide-dotted divide-[#cbd5e1]">
+                      {NEW_FEATURES_LINKS.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            to={item.to}
+                            className="py-1.5 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors flex items-center justify-between gap-1.5"
+                          >
+                            <span>{item.label}</span>
+                            {item.isNew && (
+                              <img src={newGif} alt="New" className="h-[13px] w-auto inline-block shrink-0" />
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                   <div>
                     <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>INSTITUTIONS</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
@@ -853,6 +889,25 @@ export default function GovHeader() {
                 {openSubMenu === "others" && (
                   <div className="bg-white border-t border-gray-100" style={{ fontFamily: "'Mulish', sans-serif" }}>
                     <div className="bg-[#35a5f1] text-white font-bold uppercase text-[11px] px-4 py-1.5 tracking-wider">
+                      NEW FEATURES
+                    </div>
+                    <div className="divide-y divide-dotted divide-[#cbd5e1]">
+                      {NEW_FEATURES_LINKS.map((item) => (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors flex items-center justify-between gap-1.5"
+                        >
+                          <span>{item.label}</span>
+                          {item.isNew && (
+                            <img src={newGif} alt="New" className="h-[13px] w-auto inline-block shrink-0" />
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="bg-[#35a5f1] text-white font-bold uppercase text-[11px] px-4 py-1.5 tracking-wider mt-1">
                       INSTITUTIONS
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">

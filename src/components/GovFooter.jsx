@@ -172,7 +172,14 @@ export default function GovFooter() {
           <span className="text-white/80">
             Contact Developer:{" "}
             <span className="text-white font-semibold tracking-wide">
-              Mandala Sanath Kumar - +91 7989718198
+              Mandala Sanath Kumar -{" "}
+              <a
+                href="tel:+917989718198"
+                className="text-white hover:underline cursor-pointer"
+                title="Call +91 7989718198"
+              >
+                +91 7989718198
+              </a>
             </span>
           </span>
         </div>
