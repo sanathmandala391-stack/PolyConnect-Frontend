@@ -51,6 +51,9 @@ function formatConciseRuleAnswer(query, chunk) {
   if (chunk.category === "C24-Credits-Rule") {
     return "Per SBTET Circular (18-11-2026), earning all 120 out of 120 credits is mandatory for C-24 Diploma completion. There is no credit exception or exemption.";
   }
+  if (chunk.category === "C21-Promotion-Rules") {
+    return "Per SBTET C-21 rules (Circular 04-07-2023), promotion needs 25 credits up to II Sem, 75 credits up to IV Sem, and 75% attendance (65% medical condonation).";
+  }
 
   const raw = String(chunk.content || "")
     .replace(/\[Official Summary:\s*([^\]]+)\]/gi, "$1")
@@ -91,55 +94,113 @@ function formatConciseRuleAnswer(query, chunk) {
 }
 
 /**
+ * Computes fast SBTET 1.111%/day attendance plan (days present, days needed for 75%, remaining safe leaves).
+ */
+/**
+ * Answers each attendance question separately using SBTET's 1.111%/day (90-day) algorithm.
+ */
+function formatFastAttendancePlan(queryLower, snapshot) {
+  const att = snapshot?.attendance;
+  if (!att) return null;
+  if (att.status === "NO_RECORDS" || !att.workingDaysConducted) {
+    return "Your attendance records are not synced yet. Open View Attendance to sync biometric logs.";
+  }
+
+  const w = Number(att.workingDaysConducted ?? 0);
+  const p = Number(att.presentDays ?? 0);
+  const a = Number(att.absentDays ?? Math.max(0, w - p));
+  const totalSemDays = Number(att.examsTotalWorkingDays > 0 ? att.examsTotalWorkingDays : 90);
+  const dailyPct = (100 / totalSemDays).toFixed(3); // 1.111% per day on 90-day sem
+  const standing = Number(att.currentStandingPercentage ?? (w > 0 ? (p * 100) / w : 0)).toFixed(2);
+  const examPer = Number(att.examEligibilityPercentage ?? (p * 100) / totalSemDays).toFixed(2);
+
+  const req75 = Math.ceil(0.75 * totalSemDays); // 68 days on 90-day sem
+  const needed75 = Math.max(0, req75 - p);
+  const maxLeavesSem = Math.floor(0.25 * totalSemDays); // 22 leaves on 90-day sem
+  const remainingSem = Math.max(0, totalSemDays - w);
+  const leavesLeft75 = Math.min(remainingSem, Math.max(0, maxLeavesSem - a));
+
+  // 1) "Why 60%?" / "Why 6.67%?" / "Why two percentages?"
+  if (/\bwhy\b/.test(queryLower)) {
+    if (queryLower.includes("6.67") || queryLower.includes("exam")) {
+      return `${examPer}% is your exam attendance because SBTET counts your ${p} present days out of ${totalSemDays} total semester days (+${dailyPct}% per day).`;
+    }
+    return `${standing}% is your current standing because you attended ${p} of ${w} conducted days (${a} absent). Your exam attendance out of ${totalSemDays} days is ${examPer}%.`;
+  }
+
+  // 2) "How many leaves can I take?"
+  if (/(leave|leaves|miss|skip|bunk|absent allow)/.test(queryLower)) {
+    if (leavesLeft75 <= 0) {
+      return `You have 0 safe leaves left for 75% because you already missed ${a} of the ${maxLeavesSem} maximum allowed absences in a ${totalSemDays}-day term.`;
+    }
+    return `Out of ${maxLeavesSem} allowed absences in a ${totalSemDays}-day semester, you missed ${a} days, so you can safely take up to ${leavesLeft75} more leaves.`;
+  }
+
+  // 3) "How many days to reach 75%?" / daily 1.111%
+  if (/(reach|75|need|how many day|how many class|present day|1\.111)/.test(queryLower)) {
+    if (needed75 > remainingSem) {
+      const req65 = Math.ceil(0.65 * totalSemDays);
+      return `Only ${remainingSem} of ${totalSemDays} days remain, so 75% (${req75} days) is unreachable. Aim for ${req65} total days for 65% medical condonation.`;
+    }
+    if (needed75 === 0) {
+      return `You already reached 75% with ${p} present days (meeting the ${req75}-day requirement out of ${totalSemDays}).`;
+    }
+    return `You need ${needed75} more present days (${req75} total out of ${totalSemDays}) to reach 75%, gaining +${dailyPct}% per day.`;
+  }
+
+  // 4) "How much is my attendance?"
+  return `Your SBTET exam attendance is ${examPer}% (${p} of ${totalSemDays} semester days), while your current standing is ${standing}% (${p} of ${w} conducted days).`;
+}
+
+function resolveFollowUpQuery(rawQuery, previousMessages) {
+  const current = String(rawQuery || "").trim();
+  if (!current || !Array.isArray(previousMessages) || previousMessages.length === 0) return current;
+
+  const words = current.split(/\s+/);
+  const lower = current.toLowerCase();
+  const isFollowUp =
+    words.length <= 4 ||
+    lower.startsWith("for ") ||
+    lower.startsWith("what about ") ||
+    lower.startsWith("how about ") ||
+    lower.startsWith("and ");
+  if (!isFollowUp) return current;
+
+  let prevUser = "";
+  for (let i = previousMessages.length - 1; i >= 0; i--) {
+    if (previousMessages[i]?.role === "user" && previousMessages[i]?.content) {
+      prevUser = String(previousMessages[i].content).trim();
+      break;
+    }
+  }
+  if (!prevUser) return current;
+
+  if (/\bc-?21\b/i.test(lower)) {
+    prevUser = prevUser.replace(/\bc-?24\b/gi, "").trim();
+  } else if (/\bc-?24\b/i.test(lower)) {
+    prevUser = prevUser.replace(/\bc-?21\b/gi, "").trim();
+  }
+  return `${prevUser} ${current}`.replace(/\s+/g, " ").trim();
+}
+
+/**
  * Answers straightforward SBTET student lookups instantaneously from the verified localStorage snapshot
  * (zero server wait), while routing specific/complex/academic questions to the backend chunk search.
  */
-function tryInstantLocalAnswer(query, snapshot) {
+function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
   if (!snapshot || !query) return null;
-  const q = query.toLowerCase().trim();
+  const resolved = resolveFollowUpQuery(query, previousMessages);
+  const q = resolved.toLowerCase().trim();
 
-  // 1. Attendance target (75%)
+  // 1. Attendance questions (answered separately based on the exact question asked)
   if (
-    (q.includes("reach 75") || q.includes("classes must i attend") || q.includes("how many class")) &&
+    (/(attendance|present|absent|75|reach 75|leave|leaves|skip|miss|bunk|1\.111|how many day|how many class)/.test(q) ||
+      /^why\s+\d+(\.\d+)?\s*%?/.test(String(query || "").toLowerCase().trim())) &&
+    !q.includes("condonation rule") &&
     snapshot.attendance
   ) {
-    const att = snapshot.attendance;
-    const target = snapshot.attendanceTarget75 || {};
-    const standing = Number(att.currentStandingPercentage ?? 0).toFixed(2);
-    const examPer = Number(att.examEligibilityPercentage ?? 0).toFixed(2);
-    const needed = target.additionalClassesNeeded ?? target.classesNeeded;
-    if (att.status === "NO_RECORDS") {
-      return "Your attendance records are not synced yet for the current semester. Please check the View Attendance page.";
-    }
-    if (Number(examPer) >= 75) {
-      return `Your exam eligibility attendance is ${examPer}% (${standing}% standing), which already meets the 75% requirement. No extra classes are needed right now.`;
-    }
-    if (needed != null) {
-      return `Your current exam eligibility is ${examPer}% (${standing}% standing). You need to attend approximately ${needed} consecutive classes to reach 75%.`;
-    }
-  }
-
-  // 2. General current attendance
-  if (
-    (q === "how much is my attendance?" || q === "my attendance" || q === "check my attendance") &&
-    snapshot.attendance
-  ) {
-    const att = snapshot.attendance;
-    if (att.status === "NO_RECORDS") {
-      return "Your attendance records are not synced yet for the current semester. Please open View Attendance to sync.";
-    }
-    const standing = Number(att.currentStandingPercentage ?? 0).toFixed(2);
-    const examPer = Number(att.examEligibilityPercentage ?? 0).toFixed(2);
-    const present = att.presentDays ?? 0;
-    const working = att.workingDaysConducted ?? 0;
-    const risk = att.isDetentionRisk ? "Below 75% (Detention Risk)" : "Eligible (75% or above)";
-    return [
-      `Here is your latest synced attendance for PIN ${att.studentPin || snapshot.pin}:`,
-      "",
-      `- **Standing Attendance:** ${standing}% (${present} / ${working} working days)`,
-      `- **Exam Eligibility Attendance:** ${examPer}%`,
-      `- **Status:** ${risk}`,
-    ].join("\n");
+    const plan = formatFastAttendancePlan(q, snapshot);
+    if (plan) return plan;
   }
 
   // 3. Consolidated results & CGPA
@@ -277,6 +338,13 @@ function tryInstantLocalAnswer(query, snapshot) {
             if (titleN.includes(syn)) score += 3;
             if (bodyN.includes(syn)) score += 2;
           });
+          if (/\bc21\b/.test(qNorm)) {
+            if (c.category === "C21-Promotion-Rules") score += 15;
+            if (c.category === "C24-Credits-Rule") score -= 20;
+          } else if (/\bc24\b/.test(qNorm)) {
+            if (c.category === "C24-Credits-Rule") score += 15;
+            if (c.category === "C21-Promotion-Rules") score -= 20;
+          }
           return { chunk: c, score, idx };
         })
         .filter((x) => x.score >= 10)
@@ -322,14 +390,15 @@ export default function StudentAIAssistant() {
   const inputRef = useRef(null);
 
   const suggestedQuestions = [
-    "Latest SBTET circulars & updates",
-    "My unread notifications & alerts",
     "How much is my attendance?",
-    "How many classes must I attend to reach 75%?",
+    "How many days to reach 75%?",
+    "How many leaves can I take?",
+    "C-24 exception rules",
+    "Latest SBTET circulars & updates",
     "Show my latest semester results & CGPA",
+    "My unread notifications & alerts",
     "What is my exam fee status?",
     "My bonafide / certificate status",
-    "My profile & college details",
   ];
 
   // Persist recent chat history cleanly per student PIN in localStorage
@@ -459,7 +528,7 @@ export default function StudentAIAssistant() {
 
     // Check localStorage SBTET snapshot first for instant <5ms response on standard lookups
     const currentSnap = sbtetSnapshot || readLocalJson(cacheKey);
-    const instantReply = tryInstantLocalAnswer(text, currentSnap);
+    const instantReply = tryInstantLocalAnswer(text, currentSnap, messages);
     if (instantReply) {
       setMessages((prev) => [
         ...prev,
@@ -483,9 +552,14 @@ export default function StudentAIAssistant() {
 
     setLoading(true);
     try {
+      const recentMessages = messages.slice(-6).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
       const res = await api.post("/ai/chat", {
         message: text,
         conversationId: currentConversationId,
+        recentMessages,
       });
 
       const data = res.data;
@@ -701,8 +775,9 @@ export default function StudentAIAssistant() {
                 </div>
 
                 <div>
-                  <div className="text-[11.5px] font-bold text-[#333333] mb-1.5 uppercase tracking-wide">
-                    Quick Student Services :
+                  <div className="text-[11.5px] font-bold text-[#0f3d6e] mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
+                    <span className="bg-[#d7eff5] border border-[#bce8f1] px-2 py-0.5 rounded-[2px]">FAQ</span>
+                    <span>Frequently Asked Questions</span>
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {suggestedQuestions.map((q, idx) => (
@@ -812,6 +887,28 @@ export default function StudentAIAssistant() {
                   className="w-5 h-5 object-contain shrink-0"
                 />
                 <span>Fetching official SBTET records...</span>
+              </div>
+            )}
+
+            {/* SHOW FAQ QUESTIONS AFTER EVERY QUESTION/REPLY */}
+            {messages.length > 0 && !loading && (
+              <div className="pt-2 border-t border-[#dce6ed]">
+                <div className="text-[11px] font-bold text-[#0f3d6e] mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
+                  <span className="bg-[#d7eff5] border border-[#bce8f1] px-1.5 py-0.5 rounded-[2px]">FAQ</span>
+                  <span>Ask Another Question</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {suggestedQuestions.map((q, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSendMessage(q)}
+                      className="text-left text-[11.5px] bg-white hover:bg-[#eaf6ff] hover:border-[#5ca0d3] border border-[#cfdbe3] px-2.5 py-1 text-[#2c3e50] rounded-[2px] transition-colors cursor-pointer"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
