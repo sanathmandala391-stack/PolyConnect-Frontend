@@ -329,7 +329,7 @@ export default function GovHeader() {
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>STUDENT SERVICES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[ ] transition-colors duration-300" />
               </button>
 
               <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
@@ -595,7 +595,7 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#1C75BCx  ] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>RTI</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>RTI</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/rti/full-details" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Full details of Right to Information Act</Link></li>
                       <li><Link to="/rti/about" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">About Right to Information</Link></li>

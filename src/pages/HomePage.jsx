@@ -608,6 +608,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={goToPrevSlide}
+            className="absolute left-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#9ad2f8] hover:bg-[#35a5f1] text-white flex items-center justify-center cursor-pointer transition-colors active:!transform-none"
             className="absolute left-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Previous banner"
           >
@@ -631,6 +632,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={goToNextSlide}
+            className="absolute right-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#9ad2f8] hover:bg-[#35a5f1] text-white flex items-center justify-center cursor-pointer transition-colors active:!transform-none"
             className="absolute right-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Next banner"
           >
