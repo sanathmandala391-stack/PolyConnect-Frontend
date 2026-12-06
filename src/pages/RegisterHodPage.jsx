@@ -135,7 +135,7 @@
 //             </div>
 //           )}
 
-//           {error && (
+//          {error && (
 //             <div className="bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded-sm">
 //               {error}
 //             </div>
@@ -316,14 +316,14 @@ export default function RegisterHodPage() {
     phoneNumber: "",
     rawPassword: "",
     employeeId: "",
-    qualification: "",
-    experienceYears: "",
     collegeCode: "",
     branchCode: "",
   });
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [branchNotice, setBranchNotice] = useState("");
+  const [branchBlocked, setBranchBlocked] = useState(false);
   const [success, setSuccess] = useState(null);
 
   useEffect(() => {
@@ -372,9 +372,48 @@ export default function RegisterHodPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  useEffect(() => {
+    if (!form.collegeCode || !form.branchCode) {
+      setBranchNotice("");
+      setBranchBlocked(false);
+      return;
+    }
+    let active = true;
+    api
+      .get("/auth/hod/availability", {
+        params: { collegeCode: form.collegeCode, branchCode: form.branchCode },
+      })
+      .then((res) => {
+        if (!active) return;
+        if (res.data && res.data.available === false) {
+          setBranchBlocked(true);
+          setBranchNotice(
+            res.data.message ||
+              "An HOD is already registered for this college and branch. Only one HOD is allowed per branch."
+          );
+        } else {
+          setBranchBlocked(false);
+          setBranchNotice("");
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setBranchBlocked(false);
+          setBranchNotice("");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [form.collegeCode, form.branchCode]);
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (branchBlocked) {
+      setError(branchNotice || "An HOD already exists for this branch.");
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
@@ -383,8 +422,6 @@ export default function RegisterHodPage() {
         phoneNumber: form.phoneNumber.trim(),
         rawPassword: form.rawPassword,
         employeeId: form.employeeId.trim(),
-        qualification: form.qualification.trim(),
-        experienceYears: Number(form.experienceYears || 0),
       };
       const res = await registerHod(
         payload,
@@ -495,6 +532,12 @@ export default function RegisterHodPage() {
             </div>
           )}
 
+          {branchBlocked && branchNotice && (
+            <div className="bg-red-50 border border-red-400 text-red-800 text-xs font-semibold p-3 rounded-none">
+              {branchNotice}
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-none">
               {error}
@@ -554,7 +597,7 @@ export default function RegisterHodPage() {
             </div>
           </div>
 
-          {/* Name & Employee ID */}
+          {/* Name & Faculty Unique ID */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
@@ -577,48 +620,14 @@ export default function RegisterHodPage() {
     fontFamily: "'Muli, sans-serif",
     fontWeight: 700
   }}>
-                EMPLOYEE ID
+                FACULTY UNIQUE ID
               </label>
               <input
                 className="w-full bg-white border border-gray-300 p-2.5 text-xs font-mono text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
                 required
-                placeholder="e.g. EMP-047-HOD"
+                placeholder="e.g. FAC-047-HOD"
                 value={form.employeeId}
                 onChange={(e) => update("employeeId", e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Qualification & Experience */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                HIGHEST QUALIFICATION
-              </label>
-              <input
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
-                placeholder="e.g. M.Tech / Ph.D in CSE"
-                value={form.qualification}
-                onChange={(e) => update("qualification", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5" style={{
-    fontFamily: "'Muli, sans-serif",
-    fontWeight: 700
-  }}>
-                TEACHING EXPERIENCE (YEARS)
-              </label>
-              <input
-                type="number"
-                min={0}
-                className="w-full bg-white border border-gray-300 p-2.5 text-xs text-gray-800 placeholder-gray-400 rounded-none focus:outline-none focus:border-[#0b3c5d]"
-                value={form.experienceYears}
-                onChange={(e) => update("experienceYears", e.target.value)}
               />
             </div>
           </div>
@@ -683,7 +692,7 @@ export default function RegisterHodPage() {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={submitting || colleges.length === 0}
+              disabled={submitting || colleges.length === 0 || branchBlocked}
               className="w-full bg-[#2895f1] hover:bg-[#1d82d9] text-white text-xs md:text-sm font-bold py-3 transition-colors rounded-none disabled:bg-gray-400" style={{
     fontFamily: "'Muli, sans-serif",
     fontWeight: 700

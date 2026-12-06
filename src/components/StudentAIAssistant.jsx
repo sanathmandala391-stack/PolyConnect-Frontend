@@ -12,11 +12,9 @@ import {
   X,
   Send,
   RotateCcw,
-  History,
   Copy,
   Check,
   AlertCircle,
-  Trash2,
   RefreshCw,
 } from "lucide-react";
 
@@ -49,10 +47,10 @@ function formatSyncTime(iso) {
 function formatConciseRuleAnswer(query, chunk) {
   if (!chunk) return null;
   if (chunk.category === "C24-Credits-Rule") {
-    return "Per SBTET Circular (18-11-2026), earning all 120 out of 120 credits is mandatory for C-24 Diploma completion. There is no credit exception or exemption.";
+    return "SBTET Rule (18-11-2026): To pass the C-24 Diploma, you must finish all 120 out of 120 credits. No credits can be skipped or excused.";
   }
   if (chunk.category === "C21-Promotion-Rules") {
-    return "Per SBTET C-21 rules (Circular 04-07-2023), promotion needs 25 credits up to II Sem, 75 credits up to IV Sem, and 75% attendance (65% medical condonation).";
+    return "SBTET C-21 Rules (04-07-2023): To move to the next year, you need 25 credits up to 2nd Sem, 75 credits up to 4th Sem, and 75% attendance (65% with a medical letter).";
   }
 
   const raw = String(chunk.content || "")
@@ -103,7 +101,7 @@ function formatFastAttendancePlan(queryLower, snapshot) {
   const att = snapshot?.attendance;
   if (!att) return null;
   if (att.status === "NO_RECORDS" || !att.workingDaysConducted) {
-    return "Your attendance records are not synced yet. Open View Attendance to sync biometric logs.";
+    return "Your attendance details are not updated yet. Please open View Attendance to refresh them.";
   }
 
   const w = Number(att.workingDaysConducted ?? 0);
@@ -123,33 +121,33 @@ function formatFastAttendancePlan(queryLower, snapshot) {
   // 1) "Why 60%?" / "Why 6.67%?" / "Why two percentages?"
   if (/\bwhy\b/.test(queryLower)) {
     if (queryLower.includes("6.67") || queryLower.includes("exam")) {
-      return `${examPer}% is your exam attendance because SBTET counts your ${p} present days out of ${totalSemDays} total semester days (+${dailyPct}% per day).`;
+      return `Your exam attendance is ${examPer}% because you attended ${p} classes out of ${totalSemDays} total days in the semester (+${dailyPct}% per day).`;
     }
-    return `${standing}% is your current standing because you attended ${p} of ${w} conducted days (${a} absent). Your exam attendance out of ${totalSemDays} days is ${examPer}%.`;
+    return `Your attendance so far is ${standing}% because you went to ${p} out of ${w} classes held (${a} missed). Out of all ${totalSemDays} semester days, it is ${examPer}%.`;
   }
 
   // 2) "How many leaves can I take?"
   if (/(leave|leaves|miss|skip|bunk|absent allow)/.test(queryLower)) {
     if (leavesLeft75 <= 0) {
-      return `You have 0 safe leaves left for 75% because you already missed ${a} of the ${maxLeavesSem} maximum allowed absences in a ${totalSemDays}-day term.`;
+      return `You cannot take any more leave if you want 75%. You already missed ${a} days out of ${maxLeavesSem} allowed leaves in this ${totalSemDays}-day semester.`;
     }
-    return `Out of ${maxLeavesSem} allowed absences in a ${totalSemDays}-day semester, you missed ${a} days, so you can safely take up to ${leavesLeft75} more leaves.`;
+    return `Out of ${maxLeavesSem} allowed leaves in a ${totalSemDays}-day semester, you missed ${a} days. You can still take up to ${leavesLeft75} days of leave safely.`;
   }
 
   // 3) "How many days to reach 75%?" / daily 1.111%
   if (/(reach|75|need|how many day|how many class|present day|1\.111)/.test(queryLower)) {
     if (needed75 > remainingSem) {
       const req65 = Math.ceil(0.65 * totalSemDays);
-      return `Only ${remainingSem} of ${totalSemDays} days remain, so 75% (${req75} days) is unreachable. Aim for ${req65} total days for 65% medical condonation.`;
+      return `Only ${remainingSem} days are left out of ${totalSemDays}, so reaching 75% (${req75} days) is not possible now. Try to reach ${req65} total days for 65% with a medical letter.`;
     }
     if (needed75 === 0) {
-      return `You already reached 75% with ${p} present days (meeting the ${req75}-day requirement out of ${totalSemDays}).`;
+      return `Great! You already reached 75% with ${p} present days (you needed ${req75} out of ${totalSemDays} days).`;
     }
-    return `You need ${needed75} more present days (${req75} total out of ${totalSemDays}) to reach 75%, gaining +${dailyPct}% per day.`;
+    return `You need to attend ${needed75} more days (to reach ${req75} out of ${totalSemDays} total days) to get 75%. Each day adds +${dailyPct}%.`;
   }
 
   // 4) "How much is my attendance?"
-  return `Your SBTET exam attendance is ${examPer}% (${p} of ${totalSemDays} semester days), while your current standing is ${standing}% (${p} of ${w} conducted days).`;
+  return `Your exam attendance is ${examPer}% (${p} out of ${totalSemDays} semester days). Right now, your attendance so far is ${standing}% (${p} out of ${w} classes held).`;
 }
 
 function resolveFollowUpQuery(rawQuery, previousMessages) {
@@ -203,24 +201,29 @@ function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
     if (plan) return plan;
   }
 
-  // 3. Consolidated results & CGPA
+  // 3. Results & CGPA (simple everyday English)
   if (
     (q === "show my latest semester results" ||
       q === "show my latest semester results & cgpa" ||
       q === "what is my cgpa?" ||
-      q === "show my results") &&
+      q === "show my results" ||
+      q === "what is my result?" ||
+      q === "what is my result" ||
+      q === "my results" ||
+      q === "my cgpa") &&
     snapshot.results &&
     snapshot.results.status !== "UNAVAILABLE"
   ) {
     const r = snapshot.results;
+    const backlogs = Number(r.totalBacklogs ?? 0);
     const lines = [
-      `Academic summary for PIN ${r.studentPin || snapshot.pin}:`,
+      `Here are your exam results (PIN: ${r.studentPin || snapshot.pin}):`,
       "",
-      `- **CGPA:** ${r.cgpa ?? "N/A"}`,
-      `- **Active Backlogs:** ${r.totalBacklogs ?? 0}`,
+      `- **Overall Score (CGPA):** ${r.cgpa ?? "Not available"}`,
+      `- **Failed Subjects:** ${backlogs === 0 ? "None (You passed all subjects!)" : `${backlogs} pending subject${backlogs === 1 ? "" : "s"}`}`,
     ];
     if (Array.isArray(r.semesters) && r.semesters.length > 0) {
-      lines.push("", "| Semester | SGPA | Credits |", "|---|---|---|");
+      lines.push("", "| Semester | Score (SGPA) | Credits Earned |", "|---|---|---|");
       r.semesters.slice(-6).forEach((s) => {
         lines.push(`| ${s.semester || "-"} | ${s.sgpa ?? "-"} | ${s.credits ?? "-"} |`);
       });
@@ -235,16 +238,16 @@ function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
   ) {
     const list = snapshot.circulars.circulars.slice(0, 6);
     if (list.length === 0) {
-      return "No active circulars were found in the fetched SBTET feed right now. Please check the Circulars page.";
+      return "There are no new SBTET circulars right now. Please check the Circulars page later.";
     }
-    const lines = [`Latest SBTET Telangana circulars (${snapshot.circulars.totalActiveCirculars ?? list.length} active):`, ""];
+    const lines = [`Latest SBTET updates (${snapshot.circulars.totalActiveCirculars ?? list.length} found):`, ""];
     list.forEach((c, idx) => {
       const dateStr = c.date ? ` (${String(c.date).slice(0, 10)})` : "";
-      const linkPart = c.fileUrl ? ` — [Open Circular](${c.fileUrl})` : "";
-      lines.push(`${idx + 1}. **${c.title || "Circular"}**${dateStr}${linkPart}`);
+      const linkPart = c.fileUrl ? ` — [Open PDF](${c.fileUrl})` : "";
+      lines.push(`${idx + 1}. **${c.title || "Update"}**${dateStr}${linkPart}`);
     });
     if (Array.isArray(snapshot.announcements) && snapshot.announcements.length > 0) {
-      lines.push("", "**Recent Portal Announcements:**");
+      lines.push("", "**Recent College / Portal Notices:**");
       snapshot.announcements.slice(0, 3).forEach((a) => {
         lines.push(`- **${a.title}** (${a.date || ""}): ${a.content}`);
       });
@@ -260,9 +263,9 @@ function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
     const n = snapshot.notifications;
     const items = n.recentNotifications || [];
     if (items.length === 0) {
-      return "You have no portal notifications right now.";
+      return "You have no new messages right now.";
     }
-    const lines = [`You have ${n.unreadCount ?? 0} unread notification(s). Latest updates:`, ""];
+    const lines = [`You have ${n.unreadCount ?? 0} unread alert(s). Latest messages:`, ""];
     items.slice(0, 5).forEach((item) => {
       lines.push(`- **${item.title}:** ${item.message}`);
     });
@@ -275,12 +278,12 @@ function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
     Array.isArray(snapshot.certificates)
   ) {
     if (snapshot.certificates.length === 0) {
-      return "You have not submitted any bonafide or certificate application yet. Open Student Services -> Bonafide / Certificate Application to apply.";
+      return "You have not applied for any certificate yet. Go to Student Services -> Bonafide / Certificate Application to apply.";
     }
-    const lines = ["Your recent certificate application(s):", ""];
+    const lines = ["Your certificate requests:", ""];
     snapshot.certificates.slice(0, 4).forEach((c) => {
       const loc = c.collectionLocation && (c.status === "READY_FOR_COLLECTION" || c.status === "COLLECTED")
-        ? ` | Collect from: ${c.collectionLocation}`
+        ? ` | Pick up at: ${c.collectionLocation}`
         : "";
       lines.push(`- **${c.applicationNumber}** (${c.certificateType}) — Status: **${c.status.replace(/_/g, " ")}** (${c.purpose})${loc}`);
     });
@@ -291,7 +294,7 @@ function tryInstantLocalAnswer(query, snapshot, previousMessages = []) {
   if ((q === "my profile & college details" || q === "my profile") && snapshot.profile) {
     const p = snapshot.profile;
     return [
-      "Your verified SBTET portal profile:",
+      "Your student details:",
       "",
       `- **Name:** ${p.fullName || "-"}`,
       `- **PIN:** ${p.pin || "-"}`,
@@ -366,19 +369,9 @@ export default function StudentAIAssistant() {
 
   const studentPin = user?.username || user?.pin || "student";
   const cacheKey = `pc_sbtet_snapshot_v2_${studentPin}`;
-  const chatStorageKey = `pc_sbtet_chat_v1_${studentPin}`;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const [conversations, setConversations] = useState([]);
-  const [currentConversationId, setCurrentConversationId] = useState(() => {
-    const saved = readLocalJson(chatStorageKey);
-    return saved?.conversationId || null;
-  });
-  const [messages, setMessages] = useState(() => {
-    const saved = readLocalJson(chatStorageKey);
-    return Array.isArray(saved?.messages) ? saved.messages : [];
-  });
+  const [messages, setMessages] = useState([]);
   const [sbtetSnapshot, setSbtetSnapshot] = useState(() => readLocalJson(cacheKey));
   const [syncingSnapshot, setSyncingSnapshot] = useState(false);
   const [inputMessage, setInputMessage] = useState("");
@@ -401,14 +394,15 @@ export default function StudentAIAssistant() {
     "My bonafide / certificate status",
   ];
 
-  // Persist recent chat history cleanly per student PIN in localStorage
+  // Ensure assistant never stores or restores previous chat sessions in localStorage
   useEffect(() => {
     if (!isStudent) return;
-    writeLocalJson(chatStorageKey, {
-      conversationId: currentConversationId,
-      messages: messages.slice(-30),
-    });
-  }, [isStudent, chatStorageKey, currentConversationId, messages]);
+    try {
+      localStorage.removeItem(`pc_sbtet_chat_v1_${studentPin}`);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [isStudent, studentPin]);
 
   const syncSbtetSnapshot = useCallback(
     async (force = false) => {
@@ -456,59 +450,16 @@ export default function StudentAIAssistant() {
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      inputRef.current?.focus();
+      if (!loading) {
+        inputRef.current?.focus();
+      }
     }
-  }, [messages, isOpen]);
-
-  useEffect(() => {
-    if (isOpen && showHistory) {
-      loadConversations();
-    }
-  }, [isOpen, showHistory]);
-
-  const loadConversations = async () => {
-    try {
-      const res = await api.get("/ai/conversations");
-      setConversations(Array.isArray(res.data) ? res.data : []);
-    } catch {
-      // Ignore quietly
-    }
-  };
-
-  const selectConversation = async (convId) => {
-    try {
-      setLoading(true);
-      setErrorBanner("");
-      const res = await api.get(`/ai/conversations/${convId}`);
-      setCurrentConversationId(convId);
-      setMessages(Array.isArray(res.data) ? res.data : []);
-      setShowHistory(false);
-    } catch (err) {
-      setErrorBanner(apiErrorMessage(err, "Failed to load conversation history."));
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [messages, loading, isOpen]);
 
   const startNewConversation = () => {
-    setCurrentConversationId(null);
     setMessages([]);
     setErrorBanner("");
-    setShowHistory(false);
     inputRef.current?.focus();
-  };
-
-  const deleteConversation = async (e, convId) => {
-    e.stopPropagation();
-    try {
-      await api.delete(`/ai/conversations/${convId}`);
-      setConversations((prev) => prev.filter((c) => c.id !== convId));
-      if (currentConversationId === convId) {
-        startNewConversation();
-      }
-    } catch {
-      // Ignore
-    }
   };
 
   const handleSendMessage = async (textToSend) => {
@@ -524,49 +475,47 @@ export default function StudentAIAssistant() {
       content: text,
       createdAt: new Date().toISOString(),
     };
+    const previousHistory = messages;
     setMessages((prev) => [...prev, userMsg]);
-
-    // Check localStorage SBTET snapshot first for instant <5ms response on standard lookups
-    const currentSnap = sbtetSnapshot || readLocalJson(cacheKey);
-    const instantReply = tryInstantLocalAnswer(text, currentSnap, messages);
-    if (instantReply) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: "assistant",
-          content: instantReply,
-          fromLocalCache: true,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-      // Refresh local cache quietly in background if older than 2 min
-      if (
-        currentSnap?.fetchedAt &&
-        Date.now() - new Date(currentSnap.fetchedAt).getTime() > 2 * 60 * 1000
-      ) {
-        syncSbtetSnapshot(true);
-      }
-      return;
-    }
-
     setLoading(true);
+
     try {
-      const recentMessages = messages.slice(-6).map((m) => ({
+      // Check fast local SBTET records first, while keeping the visible loader briefly so it never pops in abruptly
+      const currentSnap = sbtetSnapshot || readLocalJson(cacheKey);
+      const instantReply = tryInstantLocalAnswer(text, currentSnap, previousHistory);
+      if (instantReply) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            role: "assistant",
+            content: instantReply,
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+        // Refresh background records quietly if older than 2 min
+        if (
+          currentSnap?.fetchedAt &&
+          Date.now() - new Date(currentSnap.fetchedAt).getTime() > 2 * 60 * 1000
+        ) {
+          syncSbtetSnapshot(true);
+        }
+        return;
+      }
+
+      const recentMessages = previousHistory.slice(-6).map((m) => ({
         role: m.role,
         content: m.content,
       }));
       const res = await api.post("/ai/chat", {
         message: text,
-        conversationId: currentConversationId,
+        conversationId: null,
+        stateless: true,
         recentMessages,
       });
 
       const data = res.data;
-      if (data.conversationId) {
-        setCurrentConversationId(data.conversationId);
-      }
-
       setMessages((prev) => [
         ...prev,
         {
@@ -580,7 +529,7 @@ export default function StudentAIAssistant() {
     } catch (err) {
       const errMsg = apiErrorMessage(
         err,
-        "Could not fetch records right now. Please check your connection and try again."
+        "Could not get your details right now. Please check your connection and try again."
       );
       setErrorBanner(errMsg);
       setMessages((prev) => [
@@ -588,7 +537,7 @@ export default function StudentAIAssistant() {
         {
           id: Date.now() + 1,
           role: "assistant",
-          content: `Notice: ${errMsg}`,
+          content: `Sorry: ${errMsg}`,
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -667,25 +616,15 @@ export default function StudentAIAssistant() {
                 type="button"
                 onClick={() => syncSbtetSnapshot(true)}
                 disabled={syncingSnapshot}
-                title="Refresh SBTET Local Cache"
+                title="Refresh SBTET Records"
                 className="p-1.5 hover:bg-white/20 text-white rounded-[2px] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncingSnapshot ? "animate-spin" : ""}`} />
               </button>
               <button
                 type="button"
-                onClick={() => setShowHistory(!showHistory)}
-                title="Previous Queries"
-                className={`p-1.5 hover:bg-white/20 rounded-[2px] transition-colors cursor-pointer ${
-                  showHistory ? "bg-white/25 text-white" : "text-white"
-                }`}
-              >
-                <History className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
                 onClick={startNewConversation}
-                title="New Session"
+                title="Clear Chat"
                 className="p-1.5 hover:bg-white/20 text-white rounded-[2px] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -714,48 +653,6 @@ export default function StudentAIAssistant() {
             </div>
           )}
 
-          {/* CONVERSATION HISTORY DRAWER */}
-          {showHistory && (
-            <div className="bg-[#f5f7f9] border-b border-[#dddddd] p-3 max-h-48 overflow-y-auto space-y-2">
-              <div className="flex items-center justify-between text-[12px] font-bold text-[#333333] border-b border-[#dddddd] pb-1">
-                <span>Saved Helpdesk Sessions</span>
-                <button
-                  type="button"
-                  onClick={startNewConversation}
-                  className="text-[#007b99] text-[11.5px] hover:underline cursor-pointer"
-                >
-                  + New Session
-                </button>
-              </div>
-
-              {conversations.length === 0 ? (
-                <p className="text-[12px] text-[#666666] py-2 text-center">No saved sessions yet.</p>
-              ) : (
-                conversations.map((c) => (
-                  <div
-                    key={c.id}
-                    onClick={() => selectConversation(c.id)}
-                    className={`flex items-center justify-between p-2 text-[12px] bg-white border rounded-[2px] cursor-pointer hover:border-[#5ca0d3] ${
-                      currentConversationId === c.id
-                        ? "border-[#5ca0d3] bg-[#eaf6ff] font-bold text-[#0f3d6e]"
-                        : "border-[#dddddd] text-[#333333]"
-                    }`}
-                  >
-                    <span className="truncate flex-1 mr-2">{c.title || "Helpdesk Query"}</span>
-                    <button
-                      type="button"
-                      onClick={(e) => deleteConversation(e, c.id)}
-                      title="Delete"
-                      className="text-gray-400 hover:text-[#d9534f] p-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
           {/* MESSAGES AREA */}
           <div className="flex-1 p-3.5 overflow-y-auto space-y-3.5 bg-[#f8f9fa]">
             {messages.length === 0 && (
@@ -766,10 +663,10 @@ export default function StudentAIAssistant() {
                   </div>
                   <div className="p-3 text-[12.5px] text-[#333333] leading-relaxed">
                     <p className="font-bold text-[#212529] mb-1">
-                      Student Information &amp; Circulars Helpdesk
+                      Student Helpdesk Assistant
                     </p>
                     <p className="text-[12px] text-[#555555]">
-                      Ask about your attendance, semester marks, live SBTET circulars, notifications, exam fees, or bonafide certificate status. Replies use official fetched SBTET records stored locally for speed.
+                      Ask about your attendance, exam results, SBTET updates, exam fees, or certificates. Answers are checked from your SBTET records and shown in simple words.
                     </p>
                   </div>
                 </div>
@@ -813,7 +710,7 @@ export default function StudentAIAssistant() {
                     {!isUser && (
                       <div className="flex items-center justify-between bg-[#f5f7f9] border-b border-[#dddddd] px-3 py-1.5 text-[11px] text-[#555555]">
                         <span className="font-bold text-[#0f3d6e]">
-                          SBTET Helpdesk{m.fromLocalCache ? " (Cached)" : ""}
+                          SBTET Helpdesk
                         </span>
                         <button
                           type="button"
@@ -880,13 +777,13 @@ export default function StudentAIAssistant() {
 
             {/* SMALL GOVERNMENT LOADER (No Robot Icon) */}
             {loading && (
-              <div className="flex items-center gap-2.5 px-3 py-2 bg-white border border-[#bce8f1] rounded-[3px] text-[12px] text-[#0f3d6e] font-semibold w-fit shadow-2xs">
+              <div className="flex items-center gap-2.5 px-3 py-2 bg-white border border-[#bce8f1] rounded-[3px] text-[12px] text-[#0f3d6e] font-semibold w-fit shadow-sm">
                 <img
                   src={sbtetLoaderGif}
                   alt="Loading"
                   className="w-5 h-5 object-contain shrink-0"
                 />
-                <span>Fetching official SBTET records...</span>
+                <span>Checking your SBTET details...</span>
               </div>
             )}
 
@@ -946,7 +843,7 @@ export default function StudentAIAssistant() {
 
             <div className="flex items-center justify-between text-[10.5px] text-[#666666] mt-1.5 px-0.5">
               <span>SBTET Telangana Student Helpdesk</span>
-              <span>Local Cache Enabled</span>
+              <span>Quick Help Ready</span>
             </div>
           </div>
         </div>

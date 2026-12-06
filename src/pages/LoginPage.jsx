@@ -142,6 +142,50 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth, apiErrorMessage } from "../context/AuthContext";
 
+function LoginCaptchaCanvas({ code }) {
+  return (
+    <svg
+      viewBox="0 0 112 32"
+      className="w-[112px] h-[32px] block select-none overflow-visible"
+      aria-label="Security Captcha"
+    >
+      {/* Subtle 0.8px offset shadow layer */}
+      <text
+        x="1"
+        y="17"
+        textAnchor="start"
+        dominantBaseline="central"
+        fontFamily="'Times New Roman', Times, serif"
+        fontWeight="700"
+        fontSize="27"
+        fill="#9a9a9a"
+        stroke="#9a9a9a"
+        strokeWidth="0.9"
+        strokeLinejoin="miter"
+      >
+        {code}
+      </text>
+      {/* White-filled hollow serif characters with crisp dark outline */}
+      <text
+        x="0"
+        y="16"
+        textAnchor="start"
+        dominantBaseline="central"
+        fontFamily="'Times New Roman', Times, serif"
+        fontWeight="700"
+        fontSize="27"
+        fill="#ffffff"
+        stroke="#222222"
+        strokeWidth="1.05"
+        strokeLinejoin="miter"
+        paintOrder="fill"
+      >
+        {code}
+      </text>
+    </svg>
+  );
+}
+
 export default function LoginPage() {
   const { login, user } = useAuth();
   const navigate = useNavigate();
@@ -153,7 +197,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const generateCaptcha = () => {
-    const chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%^&*!";
     let code = "";
     for (let i = 0; i < 6; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -259,14 +303,14 @@ export default function LoginPage() {
             style={{ borderRadius: "26px" }}
           >
             {/* Lock Icon */}
-            <div className="mb-5">
+            <div className="mb-14">
               <svg
                 width="72"
                 height="88"
                 viewBox="0 0 100 120"
                 fill="none"
-                stroke="black"
-                strokeWidth="4"
+                stroke="#000000"
+                strokeWidth="4.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -275,47 +319,41 @@ export default function LoginPage() {
                 {/* Body */}
                 <rect x="16" y="48" width="68" height="52" rx="12" />
                 {/* Inner keyhole */}
-                <ellipse cx="50" cy="73" rx="6.5" ry="10" strokeWidth="4" />
+                <ellipse cx="50" cy="73" rx="6.2" ry="9.5" strokeWidth="4.4" />
               </svg>
             </div>
 
             {/* Titles */}
-            {/* <h2 className="text-gray-800 font-semibold tracking-wide text-xs uppercase mb-1">
-              SOFTWARE SUITE
-            </h2> */}
             <h2
-              className="text-gray-800 font-normal uppercase mb-1"
+              className="text-gray-900 font-normal uppercase mb-3 text-center"
               style={{
-                fontFamily: "Arial, Helvetica, sans-serif",
-                fontSize: "25px",
-                letterSpacing: "0.5px",
+                fontFamily: "'Poppins', sans-serif",
+                fontSize: "20px",
+                letterSpacing: "0.4px",
               }}
             >
               SOFTWARE SUITE
             </h2>
-            {/* <h1 className="text-[#6C5CE7] font-medium text-2xl text-center leading-snug mb-8">
-              Board / College<br />Login
-            </h1> */}
             <h1
-              className="text-[#6C5CE7] font-normal text-2xl text-center leading-snug mb-8"
+              className="text-[#5b41de] font-normal text-[22px] text-center leading-[1.3] mb-4"
               style={{ fontFamily: "'Poppins', sans-serif" }}
             >
               Board / College<br />Login
             </h1>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="w-full space-y-7 flex flex-col items-center">
+            <form onSubmit={handleSubmit} className="w-full space-y-6 flex flex-col items-center">
               {error && (
-                <div className="w-full max-w-[280px] bg-red-50 border border-red-200 text-red-600 text-xs p-2.5 rounded text-center">
+                <div className="w-full max-w-[184px] bg-red-50 border border-red-200 text-red-600 text-xs p-2.5 rounded text-center">
                   {error}
                 </div>
               )}
 
               {/* Username Input */}
-              <div className="w-full max-w-[280px]">
+              <div className="w-full max-w-[160px]">
                 <input
                   type="text"
-                  className="w-full pb-1.5 text text-sm border-b border-gray-300 focus:border-[#6C5CE7] focus:outline-none placeholder-gray-400"
+                  className="w-full px-2 pb-1.5 pt-1 text-[13.5px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d]"
                   placeholder="Username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
@@ -324,10 +362,10 @@ export default function LoginPage() {
               </div>
 
               {/* Password Input */}
-              <div className="w-full max-w-[280px]">
+              <div className="w-full max-w-[160px]">
                 <input
                   type="password"
-                  className="w-full pb-1.5 text text-sm border-b border-gray-300 focus:border-[#6C5CE7] focus:outline-none placeholder-gray-400"
+                  className="w-full px-2 pb-1.5 pt-1 text-[13.5px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d]"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -336,44 +374,32 @@ export default function LoginPage() {
               </div>
 
               {/* Captcha Display */}
-              <div className="flex items-center justify-center gap-6">
-                {/* <span className="font-serif italic text-3xl tracking-widest font-bold text-gray-800 select-none line-through decoration-wavy">
-                  {captchaCode}
-                </span> */}
-                {/* <span 
-  className="font- text-3xl tracking-widest font-semibold text-black select-none line-through decoration-solid"
-  style={{ textDecorationThickness: "1px", textDecorationColor: "#555" }}
->
-  {captchaCode}
-</span> */}
-                <span
-                  className="text-3xl tracking-widest text-black select-none line-through decoration-solid"
-                  style={{
-                    fontFamily: "'Rye', serif",
-                    fontWeight: 400,
-                    textDecorationThickness: "1px",
-                    textDecorationColor: "#555",
-                  }}
+              <div className="w-full max-w-[184px] flex items-center justify-between pl-6 pr-2 pt-1">
+                <div
+                  className="cursor-pointer select-none"
+                  onClick={generateCaptcha}
+                  title="Click to refresh Captcha"
                 >
-                  {captchaCode}
-                </span>
+                  <LoginCaptchaCanvas code={captchaCode} />
+                </div>
                 <button
                   type="button"
                   onClick={generateCaptcha}
-                  className="text-gray-600 hover:text-black transition-colors"
+                  className="text-[#1f2937] hover:text-black transition-colors cursor-pointer p-0.5 active:!transform-none shrink-0"
                   title="Refresh Captcha"
+                  aria-label="Refresh Captcha"
                 >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <svg className="w-[14px] h-[14px]" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+                    <path d="M142.9 142.9c-17.5 17.5-30.1 38-37.8 59.8c-5.9 16.7-24.2 25.4-40.8 19.5s-25.4-24.2-19.5-40.8C55.6 150.7 73.2 122 97.6 97.6c87.2-87.2 228.3-87.5 315.8-1L455 55c6.9-6.9 17.2-8.9 26.2-5.2s14.8 12.5 14.8 22.2l0 128c0 13.3-10.7 24-24 24l-8.4 0c0 0 0 0 0 0L344 224c-9.7 0-18.5-5.8-22.2-14.8s-1.7-19.3 5.2-26.2l41.1-41.1c-62.6-61.5-163.1-61.2-225.3 1zM16 312c0-13.3 10.7-24 24-24l7.6 0 .7 0L168 288c9.7 0 18.5 5.8 22.2 14.8s1.7 19.3-5.2 26.2l-41.1 41.1c62.6 61.5 163.1 61.2 225.3-1c17.5-17.5 30.1-38 37.8-59.8c5.9-16.7 24.2-25.4 40.8-19.5s25.4 24.2 19.5 40.8c-10.8 30.6-28.4 59.3-52.9 83.8c-87.2 87.2-228.3 87.5-315.8 1L57 457c-6.9 6.9-17.2 8.9-26.2 5.2S16 449.7 16 440l0-119.6 0-.7 0-7.6z" />
                   </svg>
                 </button>
               </div>
 
               {/* Captcha Input */}
-              <div className="w-full max-w-[180px]">
+              <div className="w-full max-w-[184px]">
                 <input
                   type="text"
-                  className="w-full px-3 py-2 text-center text-sm border border-gray-300 rounded focus:border-[#6C5CE7] focus:outline-none placeholder-gray-400"
+                  className="w-full h-[44px] px-4 text-left text-[13.5px] text-gray-800 border border-[#ced4da] rounded-[4px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d]"
                   placeholder="Enter Captcha"
                   value={captchaInput}
                   onChange={(e) => setCaptchaInput(e.target.value)}
@@ -382,29 +408,30 @@ export default function LoginPage() {
               </div>
 
               {/* Submit Button */}
-              <div className="w-full max-w-[220px] pt-1">
+              <div className="w-full max-w-[150px] pt-0.5">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2.5 bg-[#1B51E5] hover:bg-blue-700 text-white font-semibold text-sm tracking-wider rounded-full transition-all disabled:opacity-50"
+                  style={{ boxShadow: "0 4px 10px rgba(0, 0, 0, 0.16)" }}
+                  className="w-full py-[6px] bg-[#153bc7] border border-[#007bff] hover:bg-[#102fa3] text-white font-bold text-[13.5px] tracking-wide rounded-full transition-colors disabled:opacity-50 active:!transform-none"
                 >
                   {loading ? "LOGGING IN..." : "LOGIN"}
                 </button>
               </div>
 
               {/* Bottom Links */}
-              <div className="text-center text-sm space-y-2">
+              <div className="text-center text-sm space-y-2 pt-0.5">
                 <div>
-                  <a href="#forgot" className="text-[#6C5CE7] hover:underline">
+                  <Link to="/forgot-password" className="text-[#607f8f] hover:underline text-[13.5px]">
                     Forgot Password?
-                  </a>
+                  </Link>
                 </div>
-                <div className="flex items-center justify-center gap-3 text-gray-500">
-                  <Link to="/register/student" className="hover:text-[#6C5CE7] hover:underline">
+                <div className="flex items-center justify-center gap-3 text-gray-500 text-xs pt-1">
+                  <Link to="/register/student" className="hover:text-[#5b41de] hover:underline">
                     New Student?
                   </Link>
                   <span>|</span>
-                  <Link to="/register/hod" className="hover:text-[#6C5CE7] hover:underline">
+                  <Link to="/register/hod" className="hover:text-[#5b41de] hover:underline">
                     HOD Registration
                   </Link>
                 </div>

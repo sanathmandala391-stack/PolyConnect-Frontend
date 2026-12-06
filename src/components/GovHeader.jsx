@@ -262,7 +262,7 @@ export default function GovHeader() {
 
             {/* Mobile App Download Link */}
             <a
-              href="#"
+              href="https://play.google.com/store/apps/details?id=com.sbtet.centerlocator.software_suite&pcampaignid=web_share"
               className="flex items-center justify-center gap-1.5 text-[11.5px] sm:text-[12.5px] font-bold text-[#0f4c81] hover:underline cursor-pointer"
             >
               <i className="fa-solid fa-play text-[10px] text-[#0f4c81]" />
@@ -278,7 +278,7 @@ export default function GovHeader() {
         className="bg-[#24a2dc] text-white shadow-xs relative w-full border-b-2 border-[#1ca0d8] sbtet-nav-font"
         style={{ fontFamily: "'Mulish', 'Muli', sans-serif", fontSize: "12.5px" }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center justify-start min-h-[38px]">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center justify-start min-h-[38px] relative">
 
           {/* Mobile Home Icon (Visible on mobile on the left) */}
           <NavLink
@@ -305,7 +305,7 @@ export default function GovHeader() {
           >
             <NavLink
               to="/"
-              className="px-2.5 xl:px-3 py-2 flex items-center justify-center text-white hover:bg-[#1a93cc] transition-colors shrink-0"
+              className="px-2.5 xl:px-3 py-2 flex items-center justify-center text-white hover:bg-[] transition-colors duration-100 shrink-0"
               aria-label="Home"
             >
               <i className="fas fa-home text-[17px] text-white flex items-center justify-center" aria-hidden="true">
@@ -324,18 +324,18 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-10 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', sans-serif" }}
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>STUDENT SERVICES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
                 <div className="max-w-7xl mx-auto grid grid-cols-4 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/courses" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">View Syllabus</Link></li>
                       <li><Link to="/student/attendance" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">View Attendance</Link></li>
@@ -355,7 +355,7 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Apply for CBT\ Offilne Exam</a></li>
                       <li><Link to="/Fee/exam" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Fee Payment</Link></li>
@@ -366,14 +366,14 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Results</a></li>
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Photo Copy & Revaluation</a></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>ISB ONLINE SKILLING PROGRAMMES</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>ISB ONLINE SKILLING PROGRAMMES</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Enrolment</a></li>
                     </ul>
@@ -386,18 +386,18 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>COLLEGE SERVICES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
                 <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/hod/dashboard" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Department HOD Dashboard</Link></li>
                       <li><Link to="/hod/approvals" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Registration Approvals</Link></li>
@@ -407,13 +407,13 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/login" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">College/ Institute Login</Link></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Exams Portal</a></li>
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliation Portal</a></li>
@@ -427,18 +427,18 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>OTHERS SERVICES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font max-h-[75vh] overflow-y-auto">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font max-h-[75vh] overflow-y-auto">
                 <div className="max-w-7xl mx-auto grid grid-cols-4 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide flex items-center gap-1.5" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide flex items-center gap-1.5" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                       <span>NEW FEATURES</span>
                     </div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
@@ -458,20 +458,20 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>INSTITUTIONS</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>INSTITUTIONS</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/circulars" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Official Circulars & Timetables</Link></li>
                       <li><Link to="/admin/dashboard" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">System Administration Panel</Link></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>STAFF</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>STAFF</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Digital Evaluation</a></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>POLYCET</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>POLYCET</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/student/doubts" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">AI Doubt Solver Assistant</Link></li>
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Apply for Polycet</a></li>
@@ -485,30 +485,30 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>AFFILIATED COLLEGES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
                 <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/admin/colleges" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">All Affiliated Polytechnic Colleges</Link></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Typewriting & Shorthand Institutions</a></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Portal</a></li>
                       <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliated Colleges</a></li>
@@ -522,30 +522,30 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-gear text-[17px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>COURSES</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
                 <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>DIPLOMA</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/courses" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Diploma Courses List</Link></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/courses" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Typewriting & Shorthand</Link></li>
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/courses" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Courses</Link></li>
                     </ul>
@@ -557,7 +557,7 @@ export default function GovHeader() {
             {/* CONTACT-US */}
             <Link
               to="/contact-us"
-              className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+              className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
               style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
             >
               <i className="fa-solid fa-square-phone text-[19px] shrink-0 text-white" />
@@ -568,18 +568,18 @@ export default function GovHeader() {
             <div className="group static">
               <button
                 type="button"
-                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-2 xl:px-2.5 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white group-hover:bg-[] transition-colors duration-100 shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-circle-info text-[19px] shrink-0 text-white" />
                 <span style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>MORE</span>
-                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90" />
+                <i className="fa-solid fa-angle-down text-[10px] ml-0.5 shrink-0 text-white/90 group-hover:text-[#967adc] transition-colors duration-300" />
               </button>
 
-              <div className="hidden group-hover:block absolute top-full left-0 right-0 w-full bg-white text-slate-800 shadow-2xl border-t border-gray-200 z-50 p-6 sbtet-nav-font">
+              <div className="origin-top opacity-0 invisible pointer-events-none -translate-y-1.5 scale-y-95 group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-y-100 transition-all duration-300 ease-out absolute top-full left-2 right-2 sm:left-4 sm:right-4 bg-white text-slate-800 shadow-2xl border border-t-0 border-gray-200 z-50 p-6 sbtet-nav-font">
                 <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6 text-[12px]" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>MORE</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>MORE</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/student/community" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Statewide Polytechnic Community</Link></li>
                       <li><Link to="/register/student" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Registration</Link></li>
@@ -587,7 +587,7 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>PORTAL</div>
+                    <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>PORTAL</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/sitemap" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Site Map</Link></li>
                       <li><Link to="/tenders" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Tenders</Link></li>
@@ -595,7 +595,7 @@ export default function GovHeader() {
                     </ul>
                   </div>
                   <div>
-                    <div className="bg-[#24a2dc] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>RTI</div>
+                    <div className="bg-[#1C75BCx  ] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>RTI</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/rti/full-details" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Full details of Right to Information Act</Link></li>
                       <li><Link to="/rti/about" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">About Right to Information</Link></li>
@@ -672,7 +672,7 @@ export default function GovHeader() {
             ) : (
               <Link
                 to="/login"
-                className="px-3 xl:px-4 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white bg-[#1a82b8] hover:bg-[#156e9c] transition-colors shrink-0 cursor-pointer sbtet-nav-font"
+                className="px-3 xl:px-4 py-2 text-[12px] xl:text-[12.5px] uppercase font-bold tracking-[0.01em] flex items-center gap-1.5 whitespace-nowrap text-white bg-[#1a82b8] hover:bg-[] transition-colors shrink-0 cursor-pointer sbtet-nav-font"
                 style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}
               >
                 <i className="fa-solid fa-user text-[17px] shrink-0 text-white" />

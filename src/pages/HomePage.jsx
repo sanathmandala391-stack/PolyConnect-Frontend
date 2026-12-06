@@ -608,20 +608,46 @@ export default function HomePage() {
           <button
             type="button"
             onClick={goToPrevSlide}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 sm:w-9 h-10 sm:h-12 bg-[#4fc3f7] hover:bg-[#29b6f6] text-white text-lg sm:text-xl font-bold flex items-center justify-center cursor-pointer shadow-sm transition-colors"
+            className="absolute left-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Previous banner"
           >
-            &lsaquo;
+            <svg
+              viewBox="0 0 16 20"
+              className="w-4 h-5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <polyline
+                points="11.5 3.5 5 10 11.5 16.5"
+                stroke="#ffffff"
+                strokeWidth="3.8"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
+              />
+            </svg>
           </button>
 
           {/* Next Arrow */}
           <button
             type="button"
             onClick={goToNextSlide}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 sm:w-9 h-10 sm:h-12 bg-[#4fc3f7] hover:bg-[#29b6f6] text-white text-lg sm:text-xl font-bold flex items-center justify-center cursor-pointer shadow-sm transition-colors"
+            className="absolute right-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Next banner"
           >
-            &rsaquo;
+            <svg
+              viewBox="0 0 16 20"
+              className="w-4 h-5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <polyline
+                points="4.5 3.5 11 10 4.5 16.5"
+                stroke="#ffffff"
+                strokeWidth="3.8"
+                strokeLinecap="butt"
+                strokeLinejoin="miter"
+              />
+            </svg>
           </button>
 
           {/* Viewport */}

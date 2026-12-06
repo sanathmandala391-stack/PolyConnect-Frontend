@@ -11,6 +11,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 // Public Pages (Lazy Loaded)
 const HomePage = lazy(() => import("./pages/HomePage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
 const RegisterStudentPage = lazy(() => import("./pages/RegisterStudentPage"));
 const RegisterHodPage = lazy(() => import("./pages/RegisterHodPage"));
 const CircularsPage = lazy(() => import("./pages/CircularsPage"));
@@ -239,6 +240,9 @@ function AppRoutes() {
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
+
+          {/* Standalone Split-Screen Forgot Password Page */}
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Routes>
       </Suspense>
     </PresenceProvider>

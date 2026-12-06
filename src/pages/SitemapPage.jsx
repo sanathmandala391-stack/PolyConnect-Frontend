@@ -46,7 +46,7 @@ export default function SitemapPage() {
 
   return (
     <div className="w-full min-h-[calc(100vh-250px)] bg-white sbtet-sitemap-root">
-      {/* Explicit Open Sans font definition matching SBTET exactly */}
+
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
 
