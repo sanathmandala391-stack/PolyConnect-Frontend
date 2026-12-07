@@ -424,6 +424,14 @@ button:focus-visible,
   box-shadow: none;
 }
 
+.sbtet-fontsize-btn:hover,
+.sbtet-fontsize-btn:focus,
+.sbtet-fontsize-btn:focus-visible {
+  background-color: #c8c8c8 !important;
+  outline: 3px solid #2d2d2d !important;
+  outline-offset: 1px !important;
+}
+
 /* Fast button & interactive tap feedback */
 button:active:not(:disabled),
 a:active:not([disabled]),
