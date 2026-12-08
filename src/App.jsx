@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { PresenceProvider } from "./context/PresenceContext";
@@ -50,8 +50,34 @@ const HodCertificatesPage = lazy(() => import("./pages/hod/HodCertificatesPage")
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const AdminCollegesPage = lazy(() => import("./pages/admin/AdminCollegesPage"));
 const AdminHodApprovalsPage = lazy(() => import("./pages/admin/AdminHodApprovalsPage"));
+const AdminOneAlertPage = lazy(() => import("./pages/admin/AdminOneAlertPage"));
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api"
+).replace(/\/+$/, "");
 
 function AppRoutes() {
+  useEffect(() => {
+    const pingBackend = () => {
+      try {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          return;
+        }
+        fetch(`${API_BASE_URL}/ping`, {
+          method: "GET",
+          cache: "no-store",
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        // Ignore keep-alive network errors silently
+      }
+    };
+
+    pingBackend();
+    const intervalId = window.setInterval(pingBackend, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   return (
     <PresenceProvider>
       <Suspense fallback={<WebsiteLoader />}>
@@ -233,6 +259,14 @@ function AppRoutes() {
               element={
                 <ProtectedRoute role="ADMIN">
                   <AdminHodApprovalsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/onealert"
+              element={
+                <ProtectedRoute role="ADMIN">
+                  <AdminOneAlertPage />
                 </ProtectedRoute>
               }
             />

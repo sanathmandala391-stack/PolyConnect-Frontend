@@ -440,6 +440,12 @@ export default function AdminDashboardPage() {
           >
             Colleges Registry
           </Link>
+          <Link
+            to="/admin/onealert"
+            className="gov-btn bg-[#35A5F1] hover:bg-sky-500 text-white font-bold text-xs px-3 py-2"
+          >
+            OneAlert &amp; Automation
+          </Link>
         </div>
       </div>
 
