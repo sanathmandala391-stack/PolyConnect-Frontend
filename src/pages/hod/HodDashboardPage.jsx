@@ -241,6 +241,18 @@ export default function HodDashboardPage() {
   const [error, setError] = useState("");
   const [sortField, setSortField] = useState("pin"); // 'pin' | 'attendance'
 
+  // Branch-specific HOD Notices state
+  const [branchNotices, setBranchNotices] = useState([]);
+  const [noticeForm, setNoticeForm] = useState({ title: "", content: "", priority: "NORMAL", sendEmail: true });
+  const [publishingNotice, setPublishingNotice] = useState(false);
+  const [noticeFeedback, setNoticeFeedback] = useState("");
+
+  // Student Support / Complaints Queue state
+  const [complaints, setComplaints] = useState([]);
+  const [replyTargetId, setReplyTargetId] = useState(null);
+  const [replyForm, setReplyForm] = useState({ status: "UNDER_REVIEW", hodResponse: "" });
+  const [savingReply, setSavingReply] = useState(false);
+
   const currentDate = new Date().toLocaleDateString("en-IN", {
     weekday: "short",
     day: "2-digit",
@@ -250,18 +262,64 @@ export default function HodDashboardPage() {
 
   useEffect(() => {
     let isMounted = true;
-    api
-      .get("/hod/dashboard")
-      .then((res) => {
-        if (isMounted) setData(res.data);
-      })
-      .catch((err) => {
-        if (isMounted) setError(apiErrorMessage(err, "Could not load HOD department overview."));
+    Promise.allSettled([
+      api.get("/hod/dashboard"),
+      api.get("/hod/notices"),
+      api.get("/hod/complaints"),
+    ])
+      .then(([dashRes, noticeRes, cmpRes]) => {
+        if (!isMounted) return;
+        if (dashRes.status === "fulfilled" && dashRes.value?.data) {
+          setData(dashRes.value.data);
+        } else if (dashRes.status === "rejected") {
+          setError(apiErrorMessage(dashRes.reason, "Could not load HOD department overview."));
+        }
+        if (noticeRes.status === "fulfilled" && Array.isArray(noticeRes.value?.data)) {
+          setBranchNotices(noticeRes.value.data);
+        }
+        if (cmpRes.status === "fulfilled" && Array.isArray(cmpRes.value?.data)) {
+          setComplaints(cmpRes.value.data);
+        }
       });
     return () => {
       isMounted = false;
     };
   }, []);
+
+  async function handlePublishNotice(e) {
+    e.preventDefault();
+    if (!noticeForm.title.trim() || !noticeForm.content.trim()) return;
+    setPublishingNotice(true);
+    setNoticeFeedback("");
+    try {
+      const res = await api.post("/hod/notices", noticeForm);
+      if (res.data) {
+        setBranchNotices((prev) => [res.data, ...prev]);
+        setNoticeForm({ title: "", content: "", priority: "NORMAL", sendEmail: true });
+        setNoticeFeedback("Notice published exclusively to students in your branch & college.");
+      }
+    } catch (err) {
+      setNoticeFeedback(apiErrorMessage(err, "Failed to publish branch notice."));
+    } finally {
+      setPublishingNotice(false);
+    }
+  }
+
+  async function handleRespondComplaint(complaintId) {
+    setSavingReply(true);
+    try {
+      const res = await api.post(`/hod/complaints/${complaintId}/respond`, replyForm);
+      if (res.data) {
+        setComplaints((prev) => prev.map((c) => (c.id === complaintId ? res.data : c)));
+        setReplyTargetId(null);
+        setReplyForm({ status: "UNDER_REVIEW", hodResponse: "" });
+      }
+    } catch (err) {
+      setNoticeFeedback(apiErrorMessage(err, "Could not update complaint ticket."));
+    } finally {
+      setSavingReply(false);
+    }
+  }
 
   // Guarantee ascending sort whenever new data arrives
   const sortedDetentionRisks = useMemo(() => {
@@ -321,58 +379,68 @@ export default function HodDashboardPage() {
   } = data;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 font-sans text-slate-800 pb-10 px-2 sm:px-4">
-      {/* Official Government Top Tricolor Ribbon */}
-    
-
-      {/* Main Official Header Banner */}
-      <div className="relative overflow-hidden rounded-lg bg-gradient-to-r from-[#092240] via-[#0d3461] to-[#35a5f1] p-4 sm:p-6 text-white shadow-md border-b-4 border-[#35a5f1]">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-start gap-3.5">
-            <OfficialBackButton label="Return to Faculty Overview" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-               
-
-                <span className="text-[11px] text-sky-200 font-medium">{currentDate}</span>
-              </div>
-              <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">
-                Head of Department (HOD) Dashboard
-              </h1>
-              <p className="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl font-light leading-relaxed">
-                Department roster management, student registration approvals, and exam attendance monitoring.
-              </p>
-            </div>
+    <div className="w-full bg-white min-h-[75vh] font-sans text-[#1f2933] pb-12">
+      {/* Official TG SBTET Breadcrumb Strip */}
+      <div className="w-full bg-[#e9ecef] py-2.5 px-4 sm:px-6 md:px-10 border-b border-gray-300">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#333333]">
+          <div>
+            <Link to="/" className="font-bold text-[#003366] hover:underline">Home</Link>
+            <span className="mx-1.5 text-gray-500">/</span>
+            <span>Faculty Portal</span>
+            <span className="mx-1.5 text-gray-500">/</span>
+            <span className="text-gray-600">HOD Dashboard</span>
           </div>
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1 lg:pt-0">
-            <Link
-              to="/hod/approvals"
-              className="inline-flex items-center gap-2 bg-[#FF9933] hover:bg-[#e68524] text-[#092240] font-bold text-xs px-3.5 py-2.5 rounded shadow transition-colors"
-            >
-             
-              <span>Review Pending ({pendingApprovalsCount ?? 0})</span>
-            </Link>
-            <Link
-              to="/hod/certificates"
-              className="inline-flex items-center gap-2 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-xs px-3.5 py-2.5 rounded shadow transition-colors"
-            >
-              <span>Certificate Requests ({pendingCertificatesCount ?? 0})</span>
-            </Link>
-            <Link
-              to="/hod/attendance"
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-3.5 py-2.5 rounded border border-white/25 backdrop-blur-sm transition-all"
-            >
-             
-              <span>Attendance Register</span>
-            </Link>
+          <div className="text-[11px] font-semibold text-[#003366]">
+            {currentDate}
           </div>
         </div>
       </div>
 
-      {/* Primary Metrics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" style={{fontFamily: "'Mulish', sans-serif",fontWeight: "700"}}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-5 space-y-6">
+        {/* Main Official Government Header Banner */}
+        <div className="relative overflow-hidden rounded-sm bg-gradient-to-r from-[#092240] via-[#0d3461] to-[#1C75BC] p-4 sm:p-6 text-white shadow-sm border-b-4 border-[#35a5f1]">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <OfficialBackButton label="Return to Faculty Overview" />
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-[11px] text-sky-200 font-medium">{currentDate}</span>
+                </div>
+                <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+                  Head of Department (HOD) Dashboard
+                </h1>
+                <p className="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl font-light leading-relaxed">
+                  Department roster management, student registration approvals, examination attendance monitoring, and branch notices.
+                </p>
+              </div>
+            </div>
+
+            {/* Government Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1 lg:pt-0">
+              <Link
+                to="/hod/approvals"
+                className="inline-flex items-center gap-1.5 bg-[#FF9933] hover:bg-[#e68524] text-[#092240] font-bold text-xs px-3.5 py-2.5 rounded-sm shadow-xs transition-colors"
+              >
+                <span>Review Pending ({pendingApprovalsCount ?? 0})</span>
+              </Link>
+              <Link
+                to="/hod/certificates"
+                className="inline-flex items-center gap-1.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-xs px-3.5 py-2.5 rounded-sm shadow-xs transition-colors"
+              >
+                <span>Certificate Requests ({pendingCertificatesCount ?? 0})</span>
+              </Link>
+              <Link
+                to="/hod/attendance"
+                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-3.5 py-2.5 rounded-sm border border-white/30 transition-colors"
+              >
+                <span>Attendance Register</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+      {/* Primary Statutory Ledger Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-gray-300 bg-white divide-y lg:divide-y-0 lg:divide-x divide-gray-300">
         <GovStatCard
           label="Total Enrolled"
           value={totalStudentsCount ?? 0}
@@ -393,7 +461,7 @@ export default function HodDashboardPage() {
           helper="Below 75% Cutoff"
           link="/hod/attendance"
         />
-        <GovStatCard 
+        <GovStatCard
           label="Avg. Attendance"
           value={departmentAverageAttendance != null ? `${departmentAverageAttendance}%` : "—"}
           helper="Cumulative Progress"
@@ -404,19 +472,19 @@ export default function HodDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Card 1: Pending Student Registrations */}
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="bg-white rounded-sm border border-gray-300 overflow-hidden flex flex-col">
           {/* Header Bar */}
-          <div className="bg-[#35a5f1] px-4 py-3.5 flex flex-wrap items-center justify-between gap-2.5 text-white">
+          <div className="bg-[#1C75BC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-white">
             <div className="flex items-center gap-2">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              <span className="font-semibold text-sm tracking-wide">Pending Student Approvals</span>
+              <span className="font-semibold text-xs sm:text-sm uppercase tracking-wide">Pending Student Approvals</span>
             </div>
 
             <Link
               to="/hod/approvals"
-              className="inline-flex items-center gap-1 text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded transition-colors text-white"
+              className="inline-flex items-center gap-1 text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-sm transition-colors text-white"
             >
               <span>View All</span>
               <span>&rarr;</span>
@@ -443,9 +511,9 @@ export default function HodDashboardPage() {
         </div>
 
         {/* Card 2: Detention Risk Students (Clean Responsive Header) */}
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="bg-white rounded-sm border border-gray-300 overflow-hidden flex flex-col">
           {/* Header Bar */}
-          <div className="bg-[#0f2a4a] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+          <div className="bg-[#003366] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-white">
             {/* Title & Count Badge */}
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm tracking-wide text-white">
@@ -521,24 +589,195 @@ export default function HodDashboardPage() {
         </div>
 
       </div>
+
+      {/* Department Notices Publisher (Strictly Branch-Scoped) + Student Complaints Support Queue */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Card 3: Branch-Exclusive HOD Notices */}
+        <div className="bg-white rounded-sm border border-slate-300 shadow-gov overflow-hidden flex flex-col">
+          <div className="bg-[#0b3d63] px-4 py-3 text-white flex items-center justify-between border-b-2 border-[#FF9933]">
+            <span className="font-bold text-sm tracking-wide">Publish Notice (Your Branch Students Only)</span>
+            <span className="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-sm">BRANCH SCOPED</span>
+          </div>
+          <div className="p-4 space-y-4 text-xs">
+            {noticeFeedback && (
+              <div className="bg-[#eaf3fa] border-l-4 border-[#1b75bb] text-[#0b3d63] p-2.5 font-semibold">
+                {noticeFeedback}
+              </div>
+            )}
+            <form onSubmit={handlePublishNotice} className="bg-[#f4f8fc] border border-slate-200 p-3 rounded-sm space-y-2.5">
+              <input
+                type="text"
+                required
+                placeholder="Notice Title (e.g. Internal Lab Viva Schedule)"
+                value={noticeForm.title}
+                onChange={(e) => setNoticeForm((f) => ({ ...f, title: e.target.value }))}
+                className="gov-input text-xs py-1.5"
+              />
+              <textarea
+                rows={3}
+                required
+                placeholder="Full notice details for your department students..."
+                value={noticeForm.content}
+                onChange={(e) => setNoticeForm((f) => ({ ...f, content: e.target.value }))}
+                className="gov-input text-xs py-1.5"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <select
+                    value={noticeForm.priority}
+                    onChange={(e) => setNoticeForm((f) => ({ ...f, priority: e.target.value }))}
+                    className="gov-input text-xs py-1 w-32"
+                  >
+                    <option value="NORMAL">Normal</option>
+                    <option value="URGENT">Urgent</option>
+                    <option value="CRITICAL">Critical</option>
+                  </select>
+                  <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={noticeForm.sendEmail}
+                      onChange={(e) => setNoticeForm((f) => ({ ...f, sendEmail: e.target.checked }))}
+                    />
+                    <span>Email branch students</span>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  disabled={publishingNotice}
+                  className="bg-[#0b3d63] hover:bg-[#1b75bb] text-white font-bold px-3.5 py-1.5 rounded-sm cursor-pointer disabled:opacity-60"
+                >
+                  {publishingNotice ? "Publishing…" : "Publish Branch Notice"}
+                </button>
+              </div>
+            </form>
+
+            <div>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Recent Branch Notices ({branchNotices.length})
+              </h3>
+              {branchNotices.length === 0 ? (
+                <p className="text-slate-500 text-center py-4">No branch notices published yet.</p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {branchNotices.slice(0, 5).map((n) => (
+                    <li key={n.id} className="py-2">
+                      <p className="font-bold text-[#0f2a4a]">{n.title}</p>
+                      <p className="text-[11px] text-slate-600 line-clamp-2">{n.content}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Student Complaints & Grievance Queue */}
+        <div className="bg-white rounded-sm border border-slate-300 shadow-gov overflow-hidden flex flex-col">
+          <div className="bg-[#092240] px-4 py-3 text-white flex items-center justify-between border-b-2 border-[#35a5f1]">
+            <span className="font-bold text-sm tracking-wide">
+              Student Support &amp; Complaints ({complaints.length})
+            </span>
+            <span className="text-[10px] font-mono bg-[#FF9933] text-[#092240] font-bold px-2 py-0.5 rounded-sm">
+              {complaints.filter((c) => !["RESOLVED", "REJECTED"].includes(c.status)).length} OPEN
+            </span>
+          </div>
+          <div className="p-4 flex-1 text-xs">
+            {complaints.length === 0 ? (
+              <p className="text-slate-500 py-8 text-center">No student complaints filed in your department.</p>
+            ) : (
+              <div className="space-y-3">
+                {complaints.slice(0, 6).map((c) => (
+                  <div key={c.id} className="border border-slate-200 rounded-sm p-3 bg-[#f4f8fc]/50 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-[#0b3d63]">
+                        {c.ticketNumber} • {c.studentPin}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-sm bg-white border border-slate-300">
+                        {c.status}
+                      </span>
+                    </div>
+                    <p className="font-bold text-[#0f2a4a]">{c.subject}</p>
+                    <p className="text-[11px] text-slate-700">{c.description}</p>
+                    {c.hodResponse && (
+                      <p className="text-[11px] text-[#2e7d32] font-semibold">HOD Reply: {c.hodResponse}</p>
+                    )}
+
+                    {replyTargetId === c.id ? (
+                      <div className="pt-2 space-y-2 border-t border-slate-200">
+                        <div className="flex gap-2">
+                          <select
+                            value={replyForm.status}
+                            onChange={(e) => setReplyForm((f) => ({ ...f, status: e.target.value }))}
+                            className="gov-input text-xs py-1 w-40"
+                          >
+                            <option value="UNDER_REVIEW">Under Review</option>
+                            <option value="ACTION_REQUIRED">Action Required</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="REJECTED">Rejected</option>
+                          </select>
+                          <input
+                            type="text"
+                            placeholder="Resolution remarks to email student…"
+                            value={replyForm.hodResponse}
+                            onChange={(e) => setReplyForm((f) => ({ ...f, hodResponse: e.target.value }))}
+                            className="gov-input text-xs py-1 flex-1"
+                          />
+                        </div>
+                        <div className="flex gap-2 justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setReplyTargetId(null)}
+                            className="px-2.5 py-1 border border-slate-300 rounded-sm cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingReply}
+                            onClick={() => handleRespondComplaint(c.id)}
+                            className="px-3 py-1 bg-[#2e7d32] text-white font-bold rounded-sm cursor-pointer disabled:opacity-60"
+                          >
+                            {savingReply ? "Sending…" : "Save & Notify Student"}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyTargetId(c.id);
+                            setReplyForm({
+                              status: c.status === "SUBMITTED" ? "UNDER_REVIEW" : c.status,
+                              hodResponse: c.hodResponse || "",
+                            });
+                          }}
+                          className="text-[11px] font-bold text-[#1b75bb] hover:underline cursor-pointer"
+                        >
+                          Update Status / Respond &rarr;
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      </div>
     </div>
   );
 }
 
 function GovStatCard({ label, value, warn = false, danger = false, helper, link }) {
-  const borderTopColor = danger
-    ? "border-t-rose-600 bg-rose-50/20"
-    : warn
-    ? "border-t-amber-500 bg-amber-50/20"
-    : "border-t-[#35a5f1] bg-white";
-
-  const valueColor = danger ? "text-rose-700" : warn ? "text-amber-700" : "text-[#0f2a4a]";
+  const valueColor = danger ? "text-[#b91c1c]" : warn ? "text-[#b45309]" : "text-[#003366]";
 
   const content = (
-    <div className={`rounded-lg border border-slate-200 p-3.5 sm:p-4 flex flex-col justify-between h-full shadow-sm hover:shadow transition-shadow border-t-4 ${borderTopColor}`}>
-      <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-1 truncate">{label}</span>
-      <span className={`font-serif text-2xl sm:text-3xl font-extrabold tracking-tight my-1 ${valueColor}`}>{value}</span>
-      {helper && <span className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">{helper}</span>}
+    <div className="p-3.5 sm:p-4 flex flex-col justify-between h-full hover:bg-[#f8fafc] transition-colors">
+      <span className="text-[11px] uppercase tracking-wide text-gray-600 font-bold mb-1 truncate">{label}</span>
+      <span className={`text-xl sm:text-2xl font-bold tracking-tight my-0.5 ${valueColor}`}>{value}</span>
+      {helper && <span className="text-[11px] text-gray-500 mt-0.5 truncate">{helper}</span>}
     </div>
   );
 

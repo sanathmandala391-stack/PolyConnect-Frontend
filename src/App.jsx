@@ -25,6 +25,12 @@ const SitemapPage = lazy(() => import("./pages/SitemapPage"));
 const RtiDetailsPage = lazy(() => import("./pages/RtiDetailsPage"));
 const RtiAboutPage = lazy(() => import("./pages/RtiAboutPage"));
 const RtiObligationsPage = lazy(() => import("./pages/RtiObligationsPage"));
+const RtiHowToRequestPage = lazy(() => import("./pages/RtiHowToRequestPage"));
+const RtiGovRolePage = lazy(() => import("./pages/RtiGovRolePage"));
+const AboutUsPage = lazy(() => import("./pages/AboutUsPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const DisclaimerPage = lazy(() => import("./pages/DisclaimerPage"));
+const HierarchyPage = lazy(() => import("./pages/HierarchyPage"));
 const TendersPage = lazy(() => import("./pages/TendersPage"));
 const EcetPapersPage = lazy(() => import("./pages/ecet/EcetPapersPage"));
 const PolyConnectFeaturesPage = lazy(() => import("./pages/PolyConnectFeaturesPage"));
@@ -32,12 +38,12 @@ const PolyConnectFeaturesPage = lazy(() => import("./pages/PolyConnectFeaturesPa
 const StudentDashboardPage = lazy(() => import("./pages/student/StudentDashboardPage"));
 const AttendancePage = lazy(() => import("./pages/student/AttendancePage"));
 const ResultsPage = lazy(() => import("./pages/student/ResultsPage"));
-const NotificationsPage = lazy(() => import("./pages/student/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/student/CommunityPage"));
 const DoubtsPage = lazy(() => import("./pages/student/DoubtsPage"));
 const SeniorsPage = lazy(() => import("./pages/student/SeniorsPage"));
 const ChatPage = lazy(() => import("./pages/student/ChatPage"));
 const CertificatesPage = lazy(() => import("./pages/student/CertificatesPage"));
+const SupportTicketsPage = lazy(() => import("./pages/student/SupportTicketsPage"));
 
 // HOD Pages (Lazy Loaded)
 const HodDashboardPage = lazy(() => import("./pages/hod/HodDashboardPage"));
@@ -50,7 +56,6 @@ const HodCertificatesPage = lazy(() => import("./pages/hod/HodCertificatesPage")
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const AdminCollegesPage = lazy(() => import("./pages/admin/AdminCollegesPage"));
 const AdminHodApprovalsPage = lazy(() => import("./pages/admin/AdminHodApprovalsPage"));
-const AdminOneAlertPage = lazy(() => import("./pages/admin/AdminOneAlertPage"));
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api"
@@ -120,6 +125,20 @@ function AppRoutes() {
             <Route path="/rti/obligations" element={<RtiObligationsPage />} />
             <Route path="/rti/obligations-of-public-authority" element={<RtiObligationsPage />} />
             <Route path="/obligations-of-public-authority" element={<RtiObligationsPage />} />
+            <Route path="/rti/how-to-request" element={<RtiHowToRequestPage />} />
+            <Route path="/rti/how-to-request-for-information" element={<RtiHowToRequestPage />} />
+            <Route path="/how-to-request-for-information" element={<RtiHowToRequestPage />} />
+            <Route path="/rti/role-of-government" element={<RtiGovRolePage />} />
+            <Route path="/rti/role-of-central-state-government" element={<RtiGovRolePage />} />
+            <Route path="/what-is-the-role-of-central-state-government" element={<RtiGovRolePage />} />
+            <Route path="/about-us" element={<AboutUsPage />} />
+            <Route path="/About-Us" element={<AboutUsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/Privacy-Policy" element={<PrivacyPolicyPage />} />
+            <Route path="/disclaimer" element={<DisclaimerPage />} />
+            <Route path="/Disclaimer" element={<DisclaimerPage />} />
+            <Route path="/hierarchy" element={<HierarchyPage />} />
+            <Route path="/Hierarchy" element={<HierarchyPage />} />
 
             {/* Student Protected Routes */}
             <Route
@@ -143,14 +162,6 @@ function AppRoutes() {
               element={
                 <ProtectedRoute role="STUDENT">
                   <ResultsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/student/notifications"
-              element={
-                <ProtectedRoute role="STUDENT">
-                  <NotificationsPage />
                 </ProtectedRoute>
               }
             />
@@ -191,6 +202,14 @@ function AppRoutes() {
               element={
                 <ProtectedRoute role="STUDENT">
                   <CertificatesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/support"
+              element={
+                <ProtectedRoute role="STUDENT">
+                  <SupportTicketsPage />
                 </ProtectedRoute>
               }
             />
@@ -259,14 +278,6 @@ function AppRoutes() {
               element={
                 <ProtectedRoute role="ADMIN">
                   <AdminHodApprovalsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/onealert"
-              element={
-                <ProtectedRoute role="ADMIN">
-                  <AdminOneAlertPage />
                 </ProtectedRoute>
               }
             />

@@ -10,6 +10,7 @@ import newGif from "../images/new.gif";
 
 const NEW_FEATURES_LINKS = [
   { label: "Unified Student Dashboard", to: "/student/dashboard", isNew: true },
+  { label: "Student Support & HOD Complaints", to: "/student/support", isNew: true },
   { label: "TG-ECET Question Papers (2017–2026)", to: "/ecet-papers", isNew: true },
   { label: "Attendance 75% Target Predictor", to: "/student/attendance", isNew: true },
   { label: "SBTET Student Helpdesk (Offline Cached)", to: "/student/dashboard", isNew: true },
@@ -576,6 +577,11 @@ export default function GovHeader() {
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>MORE</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
+                      <li><Link to="/about-us" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">About-Us</Link></li>
+                      <li><Link to="/privacy-policy" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Privacy Policy</Link></li>
+                      <li><Link to="/disclaimer" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Disclaimer</Link></li>
+                      <li><Link to="/hierarchy" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Hierarchy</Link></li>
+                      <li><Link to="/circulars" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Notifications</Link></li>
                       <li><Link to="/student/community" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Statewide Polytechnic Community</Link></li>
                       <li><Link to="/register/student" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Registration</Link></li>
                       <li><Link to="/register/hod" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">HOD Registration</Link></li>
@@ -595,13 +601,35 @@ export default function GovHeader() {
                       <li><Link to="/rti/full-details" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Full details of Right to Information Act</Link></li>
                       <li><Link to="/rti/about" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">About Right to Information</Link></li>
                       <li><Link to="/rti/obligations" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Obligations of Public Authority</Link></li>
+                      <li>
+                        <a
+                          href="https://www.sbtet.telangana.gov.in/assets/files/PIO's,_APIOS_&_Appellate_authorities_of_SBTET.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors"
+                        >
+                          APIO/PIO/AA of SBTET
+                        </a>
+                      </li>
+                      <li><Link to="/rti/how-to-request" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">How to Request For Information</Link></li>
+                      <li><Link to="/rti/role-of-government" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">What is the role of central/State government</Link></li>
+                      <li>
+                        <a
+                          href="https://www.sbtet.telangana.gov.in/assets/files/Draft_SBTET_RTI_manual.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors"
+                        >
+                          Information U/s 4(1)(b) of RTI Act 2025
+                        </a>
+                      </li>
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 7. LOGIN BUTTON */}
+            {/* 7. USER PROFILE / LOGIN BUTTON */}
             {user ? (
               <div className="relative shrink-0" ref={profileRef}>
                 <button
@@ -677,7 +705,7 @@ export default function GovHeader() {
           </div>
 
           {/* Mobile Hamburger Button (Shows on mobile / tablet) */}
-          <div className="xl:hidden flex items-center ml-auto py-1.5">
+          <div className="xl:hidden flex items-center gap-2 ml-auto py-1.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -1059,6 +1087,11 @@ export default function GovHeader() {
                       MORE
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
+                      <Link to="/about-us" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">About-Us</Link>
+                      <Link to="/privacy-policy" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Privacy Policy</Link>
+                      <Link to="/disclaimer" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Disclaimer</Link>
+                      <Link to="/hierarchy" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Hierarchy</Link>
+                      <Link to="/circulars" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Notifications</Link>
                       <Link to="/student/community" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Statewide Polytechnic Community</Link>
                       <Link to="/register/student" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Student Registration</Link>
                       <Link to="/register/hod" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">HOD Registration</Link>
@@ -1080,6 +1113,26 @@ export default function GovHeader() {
                       <Link to="/rti/full-details" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Full details of Right to Information Act</Link>
                       <Link to="/rti/about" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">About Right to Information</Link>
                       <Link to="/rti/obligations" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Obligations of Public Authority</Link>
+                      <a
+                        href="https://www.sbtet.telangana.gov.in/assets/files/PIO's,_APIOS_&_Appellate_authorities_of_SBTET.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors"
+                      >
+                        APIO/PIO/AA of SBTET
+                      </a>
+                      <Link to="/rti/how-to-request" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">How to Request For Information</Link>
+                      <Link to="/rti/role-of-government" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">What is the role of central/State government</Link>
+                      <a
+                        href="https://www.sbtet.telangana.gov.in/assets/files/Draft_SBTET_RTI_manual.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors"
+                      >
+                        Information U/s 4(1)(b) of RTI Act 2025
+                      </a>
                     </div>
                   </div>
                 )}

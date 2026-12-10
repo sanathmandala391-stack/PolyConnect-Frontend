@@ -26,11 +26,29 @@ function parseCommentsList(resData) {
   return [];
 }
 
+// Helper: Parse backend timestamps cleanly as UTC when timezone suffix is omitted
+function parseCommunityDate(raw) {
+  if (!raw) return null;
+  if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+  if (typeof raw === "number") {
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const str = String(raw).trim();
+  if (!str) return null;
+  // Normalize space-separated SQL timestamps and treat timezone-less ISO strings as UTC
+  const normalized = str.includes(" ") && !str.includes("T") ? str.replace(" ", "T") : str;
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(normalized);
+  const isoString = hasZone ? normalized : `${normalized}Z`;
+  const parsed = new Date(isoString);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
 // Helper: Get a comment's timestamp regardless of field name used
 function getCommentDateValue(c) {
   const raw = c?.createdAt || c?.createdDate || c?.timestamp || c?.date;
-  const t = raw ? new Date(raw).getTime() : NaN;
-  return isNaN(t) ? 0 : t;
+  const parsed = parseCommunityDate(raw);
+  return parsed ? parsed.getTime() : 0;
 }
 
 // Helper: Always show newest comments first, regardless of backend/API order
@@ -41,13 +59,13 @@ function sortCommentsNewestFirst(list) {
 
 // Helper: Format Relative Time
 function timeAgo(dateString) {
-  if (!dateString) return "Just now";
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return "Just now";
+  const date = parseCommunityDate(dateString);
+  if (!date) return "Just now";
   const now = new Date();
-  const seconds = Math.floor((now - date) / 1000);
+  const seconds = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 1000));
 
-  if (seconds < 45) return "Just now";
+  if (seconds <= 5) return "Just now";
+  if (seconds < 60) return `${seconds}s ago`;
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
@@ -112,6 +130,14 @@ export default function CommunityPage() {
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("latest");
+  const [, setTimeTick] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setTimeTick((t) => t + 1);
+    }, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Per-Post Comments State (Map: { [postId]: Array<Comment> })
   const [postComments, setPostComments] = useState({});
@@ -460,7 +486,11 @@ export default function CommunityPage() {
       result.sort((a, b) => (Number(b.commentsCount) || 0) - (Number(a.commentsCount) || 0));
     } else {
       // Latest first (newest post at top)
-      result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      result.sort((a, b) => {
+        const tb = parseCommunityDate(b.createdAt)?.getTime() || 0;
+        const ta = parseCommunityDate(a.createdAt)?.getTime() || 0;
+        return tb - ta;
+      });
     }
 
     return result;

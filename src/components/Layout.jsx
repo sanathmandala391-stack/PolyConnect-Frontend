@@ -14,8 +14,20 @@ export default function Layout() {
     path.startsWith("/tenders") ||
     path.startsWith("/tender") ||
     path.startsWith("/rti") ||
+    path.startsWith("/full-details-of-right-to-information-act") ||
+    path.startsWith("/about-right-to-information") ||
+    path.startsWith("/obligations-of-public-authority") ||
+    path.startsWith("/how-to-request-for-information") ||
+    path.startsWith("/what-is-the-role-of-central-state-government") ||
+    path.startsWith("/about-us") ||
+    path.startsWith("/privacy-policy") ||
+    path.startsWith("/disclaimer") ||
+    path.startsWith("/hierarchy") ||
     path.startsWith("/ecet") ||
+    path.startsWith("/student/dashboard") ||
+    path.startsWith("/student/support") ||
     path.startsWith("/student/certificates") ||
+    path.startsWith("/hod/dashboard") ||
     path.startsWith("/hod/certificates");
 
   return (

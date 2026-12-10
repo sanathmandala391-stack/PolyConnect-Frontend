@@ -105,6 +105,8 @@ export default function AttendancePage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
+  const [remainingDaysInput, setRemainingDaysInput] = useState(20);
+  const [plannedAttendInput, setPlannedAttendInput] = useState(18);
 
   useEffect(() => {
     let isMounted = true;
@@ -722,6 +724,103 @@ export default function AttendancePage() {
               <span className="text-[#8e24aa] font-semibold">E-Error</span>
             </div>
           </div>
+
+          {/* Section 5B: Official Attendance Eligibility & Recovery Calculation */}
+          {(() => {
+            const elapsedW = Number(workingDays !== "—" ? workingDays : 0);
+            const elapsedP = Number(presentDays !== "—" ? presentDays : 0);
+            const examTotalW = Number(totalWorkingDaysExams || 0);
+            const examP = Number(totalPresentDaysExams !== "—" ? totalPresentDaysExams : elapsedP);
+
+            const standingPct = elapsedW > 0 ? (elapsedP / elapsedW) * 100 : (Number(attendancePercentage) || 0);
+            const examPct = examTotalW > 0 ? (examP / examTotalW) * 100 : (Number(examAttendancePercentage) || 0);
+
+            // Consecutive working days needed from current elapsed standing to hit 75% / 65%
+            const baseW = elapsedW > 0 ? elapsedW : examTotalW;
+            const baseP = elapsedW > 0 ? elapsedP : examP;
+            const basePct = elapsedW > 0 ? standingPct : examPct;
+
+            const needed75 = baseW > 0 && basePct < 75 ? Math.max(0, Math.ceil((75 * baseW - 100 * baseP) / 25)) : 0;
+            const needed65 = baseW > 0 && basePct < 65 ? Math.max(0, Math.ceil((65 * baseW - 100 * baseP) / 35)) : 0;
+            const safeLeaves75 = baseW > 0 && basePct >= 75 ? Math.max(0, Math.floor((100 * baseP - 75 * baseW) / 75)) : 0;
+
+            // Out of full-semester exam cutoff (e.g. 90 total working days), total 75% requirement = ceil(0.75 * examTotalW)
+            const examReq75Total = examTotalW > 0 ? Math.ceil(0.75 * examTotalW) : 0;
+            const examRemainingNeeded = examTotalW > 0 ? Math.max(0, examReq75Total - examP) : 0;
+            const examRemainingSemDays = examTotalW > 0 && elapsedW > 0 && elapsedW <= examTotalW ? examTotalW - elapsedW : 0;
+
+            const safeRem = Math.max(0, Number(remainingDaysInput) || 0);
+            const safePlan = Math.min(safeRem, Math.max(0, Number(plannedAttendInput) || 0));
+            const predictedPct = baseW + safeRem > 0 ? (((baseP + safePlan) / (baseW + safeRem)) * 100).toFixed(2) : "—";
+
+            return (
+              <div className="border border-gray-300 bg-white no-print">
+                <div className="bg-[#1C75BC] text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide">
+                  <span>Official Attendance Recovery &amp; 75% Eligibility Summary</span>
+                  <span className="font-mono text-[11px] bg-white/15 px-2 py-0.5">
+                    {basePct >= 75 ? "ELIGIBLE (>= 75%)" : basePct >= 65 ? "CONDONATION ZONE (65–74.9%)" : "BELOW 65% STANDING"}
+                  </span>
+                </div>
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[#f8fafc]">
+                  <div className="bg-white border border-gray-300 p-3">
+                    <span className="text-[10.5px] font-bold uppercase text-gray-600 block">Consecutive Days Needed for 75% Standing</span>
+                    <span className={`font-mono text-2xl font-bold block my-1 ${needed75 > 0 ? "text-red-700" : "text-[#107c41]"}`}>
+                      {baseW > 0 ? `${needed75} Day(s)` : "—"}
+                    </span>
+                    <span className="text-[11px] text-gray-600 block">
+                      {needed75 > 0
+                        ? `Current standing: ${standingPct.toFixed(2)}% (${elapsedP}/${elapsedW} days). Attend ${needed75} consecutive day(s) for 75%.`
+                        : `Current standing (${standingPct.toFixed(2)}%) satisfies 75% threshold.`}
+                    </span>
+                    {examTotalW > elapsedW && examRemainingNeeded > 0 && (
+                      <span className="text-[11px] text-[#003366] font-semibold block mt-1">
+                        Semester exam cutoff: {examRemainingNeeded} more present day(s) required out of {examRemainingSemDays} remaining working days ({examReq75Total}/{examTotalW}).
+                      </span>
+                    )}
+                  </div>
+                  <div className="bg-white border border-gray-300 p-3">
+                    <span className="text-[10.5px] font-bold uppercase text-gray-600 block">Safe Missable Buffer (&gt;= 75%)</span>
+                    <span className="font-mono text-2xl font-bold text-[#003366] block my-1">
+                      {baseW > 0 ? `${safeLeaves75} Day(s)` : "—"}
+                    </span>
+                    <span className="text-[11px] text-gray-600">
+                      {needed65 > 0 ? `${needed65} consecutive day(s) needed to reach 65% condonation.` : "Above 65% minimum condonation floor."}
+                    </span>
+                  </div>
+                  <div className="bg-white border border-gray-300 p-3 space-y-1.5">
+                    <span className="text-[10.5px] font-bold uppercase text-gray-600 block">Attendance Projection Calculator</span>
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <label className="flex-1">
+                        Remaining Days:
+                        <input
+                          type="number"
+                          min={0}
+                          max={120}
+                          value={remainingDaysInput}
+                          onChange={(e) => setRemainingDaysInput(Number(e.target.value))}
+                          className="w-full border border-gray-300 px-1.5 py-0.5 mt-0.5 font-mono"
+                        />
+                      </label>
+                      <label className="flex-1">
+                        Days Attending:
+                        <input
+                          type="number"
+                          min={0}
+                          max={remainingDaysInput}
+                          value={plannedAttendInput}
+                          onChange={(e) => setPlannedAttendInput(Number(e.target.value))}
+                          className="w-full border border-gray-300 px-1.5 py-0.5 mt-0.5 font-mono"
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[11px] font-bold text-[#003366]">
+                      Projected Standing: <span className={Number(predictedPct) < 75 ? "text-red-700" : "text-[#107c41]"}>{predictedPct}%</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Section 6: Student Attendance Summary Bar Graph (Exact Match to Image 1) */}
           <div className="pt-2">

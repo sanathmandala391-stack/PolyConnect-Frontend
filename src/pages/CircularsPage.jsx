@@ -417,6 +417,7 @@ export default function CircularsPage() {
                       </td>
 
                       {/* Description */}
+                      {/* Description */}
                       <td className="border border-gray-400 py-2 px-3 text-gray-800 font-normal leading-relaxed text-left align-middle min-w-[380px]">
                         <span>{c.Title}</span>
                         {isRecentNotification(c) && (

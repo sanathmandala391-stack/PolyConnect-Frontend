@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240">
+  <rect width="640" height="240" fill="#072842"/>
+  <rect x="0" y="0" width="640" height="10" fill="#FF9933"/>
+  <rect x="28" y="34" width="230" height="26" rx="3" fill="#1b75bb"/>
+  <text x="143" y="51" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">CENTRAL &amp; STATE PSU TECHNICAL CADRE</text>
+  <text x="28" y="102" font-family="Georgia, serif" font-size="25" font-weight="bold" fill="#ffffff">PSU &amp; Govt Utility Career Drives</text>
+  <text x="28" y="136" font-family="Arial, sans-serif" font-size="15" fill="#cbd5e1">ECIL • BHEL • TGTRANSCO • TGNPDCL • SCCL</text>
+  <rect x="28" y="162" width="295" height="36" rx="3" fill="#0b3d63" stroke="#FF9933" stroke-width="1.2"/>
+  <text x="175" y="185" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#FF9933" text-anchor="middle">DIPLOMA CORE BRANCH RECRUITMENT NOTICE</text>
+  <circle cx="545" cy="120" r="52" fill="#0b3d63" stroke="#2e7d32" stroke-width="3"/>
+  <text x="545" y="116" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">GOVT / PSU</text>
+  <text x="545" y="138" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#86efac" text-anchor="middle">OFFICIAL</text>
+</svg>

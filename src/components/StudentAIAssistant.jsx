@@ -389,7 +389,6 @@ export default function StudentAIAssistant() {
     "C-24 exception rules",
     "Latest SBTET circulars & updates",
     "Show my latest semester results & CGPA",
-    "My unread notifications & alerts",
     "What is my exam fee status?",
     "My bonafide / certificate status",
   ];
