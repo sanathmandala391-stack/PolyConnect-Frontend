@@ -17,10 +17,20 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [verifyUnlocked, setVerifyUnlocked] = useState(false);
 
   useEffect(() => {
     document.title = "Forgot Password | BUSINESS SOFTWARE SUITE — SBTET Telangana";
   }, []);
+
+  useEffect(() => {
+    if (step !== "verify") {
+      setVerifyUnlocked(false);
+      return;
+    }
+    const timer = setTimeout(() => setVerifyUnlocked(true), 120);
+    return () => clearTimeout(timer);
+  }, [step]);
 
   async function handleSendOtp(e) {
     e.preventDefault();
@@ -190,7 +200,7 @@ export default function ForgotPasswordPage() {
           </h2>
 
           {step === "request" && (
-            <form onSubmit={handleSendOtp} className="w-full max-w-[224px] space-y-5 flex flex-col items-center">
+            <form key="request-otp-form" onSubmit={handleSendOtp} autoComplete="off" className="w-full max-w-[224px] space-y-5 flex flex-col items-center">
               {error && (
                 <div className="w-full bg-red-50 border border-red-200 text-red-700 text-xs px-2.5 py-1.5 rounded-[4px] text-center font-medium">
                   {error}
@@ -199,7 +209,11 @@ export default function ForgotPasswordPage() {
 
               <div className="w-full max-w-[200px]">
                 <input
+                  key="reset-identifier-input"
+                  id="forgot-pin-input"
+                  name="resetIdentifier"
                   type="text"
+                  autoComplete="off"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="User Pin Number"
@@ -210,7 +224,11 @@ export default function ForgotPasswordPage() {
 
               <div className="w-full max-w-[200px]">
                 <input
+                  key="reset-email-input"
+                  id="forgot-email-input"
+                  name="resetEmail"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Registered Email"
@@ -241,7 +259,7 @@ export default function ForgotPasswordPage() {
           )}
 
           {step === "verify" && (
-            <form onSubmit={handleResetPassword} className="w-full max-w-[224px] space-y-4 flex flex-col items-center">
+            <form key="verify-otp-form" onSubmit={handleResetPassword} autoComplete="off" className="w-full max-w-[224px] space-y-4 flex flex-col items-center">
               {notice && !error && (
                 <div className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11.5px] px-2.5 py-1.5 rounded-[4px] text-center">
                   {notice}
@@ -256,35 +274,56 @@ export default function ForgotPasswordPage() {
 
               <div className="w-full max-w-[200px]">
                 <input
+                  key="otp-code-input"
+                  id="forgot-otp-code"
+                  name="otpVerificationCode"
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
+                  data-lpignore="true"
+                  readOnly={!verifyUnlocked}
+                  onFocus={() => setVerifyUnlocked(true)}
                   maxLength={6}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="Enter 6-Digit OTP"
-                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d] tracking-widest"
+                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d] tracking-widest bg-white"
                   required
                 />
               </div>
 
               <div className="w-full max-w-[200px]">
                 <input
+                  key="new-password-input"
+                  id="forgot-new-password"
+                  name="newPortalPassword"
                   type="password"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  readOnly={!verifyUnlocked}
+                  onFocus={() => setVerifyUnlocked(true)}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New Password"
-                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d]"
+                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d] bg-white"
                   required
                 />
               </div>
 
               <div className="w-full max-w-[200px]">
                 <input
+                  key="confirm-password-input"
+                  id="forgot-confirm-password"
+                  name="confirmPortalPassword"
                   type="password"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  readOnly={!verifyUnlocked}
+                  onFocus={() => setVerifyUnlocked(true)}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm Password"
-                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d]"
+                  className="w-full px-1.5 pb-1.5 pt-1 text-[13px] text-gray-800 border-b border-[#b8bcc0] rounded-b-[6px] focus:border-[#5b41de] focus:outline-none placeholder-[#6c757d] bg-white"
                   required
                 />
               </div>
