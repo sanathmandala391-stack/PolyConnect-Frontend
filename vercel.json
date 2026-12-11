@@ -5,11 +5,20 @@
       "destination": "https://www.sbtet.telangana.gov.in/api/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|sbtet-api/|.*\\.(?:js|mjs|css|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|eot|map|json|webmanifest|txt|xml|html)$).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/((?!assets/|.*\\.(?:js|mjs|css|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|eot|map|json|webmanifest|txt|xml)$).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
     {
       "source": "/(favicon.*|apple-touch-icon\\.png|site\\.webmanifest|manifest\\.json|robots\\.txt|sitemap\\.xml)",
       "headers": [
@@ -42,7 +51,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     }

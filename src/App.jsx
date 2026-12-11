@@ -8,54 +8,76 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import WebsiteLoader from "./components/WebsiteLoader";
 import ErrorBoundary from "./components/ErrorBoundary";
 
+function lazyWithRetry(importer) {
+  return lazy(() =>
+    importer().catch((err) => {
+      const msg = String(err?.message || err || "");
+      const isChunkError =
+        msg.includes("Failed to fetch dynamically imported module") ||
+        msg.includes("Importing a module script failed") ||
+        msg.includes("MIME type") ||
+        msg.includes("Loading chunk");
+      if (isChunkError && typeof window !== "undefined") {
+        const lastReload = Number(sessionStorage.getItem("pc_chunk_reload_at") || 0);
+        if (Date.now() - lastReload > 10_000) {
+          sessionStorage.setItem("pc_chunk_reload_at", String(Date.now()));
+          window.location.reload();
+          return new Promise(() => {});
+        }
+      }
+      throw err;
+    })
+  );
+}
+
 // Public Pages (Lazy Loaded)
-const HomePage = lazy(() => import("./pages/HomePage"));
-const LoginPage = lazy(() => import("./pages/LoginPage"));
-const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
-const RegisterStudentPage = lazy(() => import("./pages/RegisterStudentPage"));
-const RegisterHodPage = lazy(() => import("./pages/RegisterHodPage"));
-const CircularsPage = lazy(() => import("./pages/CircularsPage"));
-const HallTicketPage = lazy(() => import("./pages/HallTicketPage"));
-const ConsolidatedResults = lazy(() => import("./pages/ConsolidatedResults"));
-const FeeReceipt = lazy(() => import("./components/FeeReceipt"));
-const CoursesPage = lazy(() => import("./pages/CoursesPage"));
-const BranchCollegesPage = lazy(() => import("./pages/BranchCollegesPage"));
-const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
-const SitemapPage = lazy(() => import("./pages/SitemapPage"));
-const RtiDetailsPage = lazy(() => import("./pages/RtiDetailsPage"));
-const RtiAboutPage = lazy(() => import("./pages/RtiAboutPage"));
-const RtiObligationsPage = lazy(() => import("./pages/RtiObligationsPage"));
-const RtiHowToRequestPage = lazy(() => import("./pages/RtiHowToRequestPage"));
-const RtiGovRolePage = lazy(() => import("./pages/RtiGovRolePage"));
-const AboutUsPage = lazy(() => import("./pages/AboutUsPage"));
-const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
-const DisclaimerPage = lazy(() => import("./pages/DisclaimerPage"));
-const HierarchyPage = lazy(() => import("./pages/HierarchyPage"));
-const TendersPage = lazy(() => import("./pages/TendersPage"));
-const EcetPapersPage = lazy(() => import("./pages/ecet/EcetPapersPage"));
-const PolyConnectFeaturesPage = lazy(() => import("./pages/PolyConnectFeaturesPage"));
+const HomePage = lazyWithRetry(() => import("./pages/HomePage"));
+const LoginPage = lazyWithRetry(() => import("./pages/LoginPage"));
+const ForgotPasswordPage = lazyWithRetry(() => import("./pages/ForgotPasswordPage"));
+const RegisterStudentPage = lazyWithRetry(() => import("./pages/RegisterStudentPage"));
+const RegisterHodPage = lazyWithRetry(() => import("./pages/RegisterHodPage"));
+const CircularsPage = lazyWithRetry(() => import("./pages/CircularsPage"));
+const HallTicketPage = lazyWithRetry(() => import("./pages/HallTicketPage"));
+const ConsolidatedResults = lazyWithRetry(() => import("./pages/ConsolidatedResults"));
+const FeeReceipt = lazyWithRetry(() => import("./components/FeeReceipt"));
+const CoursesPage = lazyWithRetry(() => import("./pages/CoursesPage"));
+const BranchCollegesPage = lazyWithRetry(() => import("./pages/BranchCollegesPage"));
+const ContactUsPage = lazyWithRetry(() => import("./pages/ContactUsPage"));
+const SitemapPage = lazyWithRetry(() => import("./pages/SitemapPage"));
+const RtiDetailsPage = lazyWithRetry(() => import("./pages/RtiDetailsPage"));
+const RtiAboutPage = lazyWithRetry(() => import("./pages/RtiAboutPage"));
+const RtiObligationsPage = lazyWithRetry(() => import("./pages/RtiObligationsPage"));
+const RtiHowToRequestPage = lazyWithRetry(() => import("./pages/RtiHowToRequestPage"));
+const RtiGovRolePage = lazyWithRetry(() => import("./pages/RtiGovRolePage"));
+const AboutUsPage = lazyWithRetry(() => import("./pages/AboutUsPage"));
+const PrivacyPolicyPage = lazyWithRetry(() => import("./pages/PrivacyPolicyPage"));
+const DisclaimerPage = lazyWithRetry(() => import("./pages/DisclaimerPage"));
+const HierarchyPage = lazyWithRetry(() => import("./pages/HierarchyPage"));
+const TendersPage = lazyWithRetry(() => import("./pages/TendersPage"));
+const EcetPapersPage = lazyWithRetry(() => import("./pages/ecet/EcetPapersPage"));
+const PolyConnectFeaturesPage = lazyWithRetry(() => import("./pages/PolyConnectFeaturesPage"));
 // Student Pages (Lazy Loaded)
-const StudentDashboardPage = lazy(() => import("./pages/student/StudentDashboardPage"));
-const AttendancePage = lazy(() => import("./pages/student/AttendancePage"));
-const ResultsPage = lazy(() => import("./pages/student/ResultsPage"));
-const CommunityPage = lazy(() => import("./pages/student/CommunityPage"));
-const DoubtsPage = lazy(() => import("./pages/student/DoubtsPage"));
-const SeniorsPage = lazy(() => import("./pages/student/SeniorsPage"));
-const ChatPage = lazy(() => import("./pages/student/ChatPage"));
-const CertificatesPage = lazy(() => import("./pages/student/CertificatesPage"));
-const SupportTicketsPage = lazy(() => import("./pages/student/SupportTicketsPage"));
+const StudentDashboardPage = lazyWithRetry(() => import("./pages/student/StudentDashboardPage"));
+const AttendancePage = lazyWithRetry(() => import("./pages/student/AttendancePage"));
+const ResultsPage = lazyWithRetry(() => import("./pages/student/ResultsPage"));
+const CommunityPage = lazyWithRetry(() => import("./pages/student/CommunityPage"));
+const DoubtsPage = lazyWithRetry(() => import("./pages/student/DoubtsPage"));
+const SeniorsPage = lazyWithRetry(() => import("./pages/student/SeniorsPage"));
+const ChatPage = lazyWithRetry(() => import("./pages/student/ChatPage"));
+const CertificatesPage = lazyWithRetry(() => import("./pages/student/CertificatesPage"));
+const SupportTicketsPage = lazyWithRetry(() => import("./pages/student/SupportTicketsPage"));
 
 // HOD Pages (Lazy Loaded)
-const HodDashboardPage = lazy(() => import("./pages/hod/HodDashboardPage"));
-const HodApprovalsPage = lazy(() => import("./pages/hod/HodApprovalsPage"));
-const HodStudentsPage = lazy(() => import("./pages/hod/HodStudentsPage"));
-const HodAttendancePage = lazy(() => import("./pages/hod/HodAttendancePage"));
-const HodCertificatesPage = lazy(() => import("./pages/hod/HodCertificatesPage"));
+const HodDashboardPage = lazyWithRetry(() => import("./pages/hod/HodDashboardPage"));
+const HodApprovalsPage = lazyWithRetry(() => import("./pages/hod/HodApprovalsPage"));
+const HodStudentsPage = lazyWithRetry(() => import("./pages/hod/HodStudentsPage"));
+const HodAttendancePage = lazyWithRetry(() => import("./pages/hod/HodAttendancePage"));
+const HodCertificatesPage = lazyWithRetry(() => import("./pages/hod/HodCertificatesPage"));
 
 // Admin Pages (Lazy Loaded)
-const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
-const AdminCollegesPage = lazy(() => import("./pages/admin/AdminCollegesPage"));
-const AdminHodApprovalsPage = lazy(() => import("./pages/admin/AdminHodApprovalsPage"));
+const AdminDashboardPage = lazyWithRetry(() => import("./pages/admin/AdminDashboardPage"));
+const AdminCollegesPage = lazyWithRetry(() => import("./pages/admin/AdminCollegesPage"));
+const AdminHodApprovalsPage = lazyWithRetry(() => import("./pages/admin/AdminHodApprovalsPage"));
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api"
