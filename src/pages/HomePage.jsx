@@ -676,14 +676,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right: Top Notifications Card (Exact match to Image 3) */}
+        {/* Right: Top Notifications Card (Exact match to Image 2) */}
         <div
-          className="bg-white border border-[#cbd5e1] flex flex-col justify-between overflow-hidden shadow-2xs select-none"
-          style={{ fontFamily: "Segoe UI, Roboto, Helvetica, Arial, sans-serif" }}
+          className="bg-white border border-[#cbd5e1] flex flex-col justify-between overflow-hidden shadow-2xs select-none h-auto lg:h-[340px]"
+          style={{ fontFamily: "'Mulish', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}
         >
-          <div>
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
             {/* Header */}
-            <div className="px-4 py-2 border-b border-[#cbd5e1] flex items-center gap-2 bg-white">
+            <div className="px-4 py-2 border-b border-[#cbd5e1] flex items-center gap-2 bg-white shrink-0">
               <img
                 src={notificationIcon}
                 alt="Notifications"
@@ -695,7 +695,7 @@ export default function HomePage() {
             </div>
 
             {/* List */}
-            <div className="px-3 sm:px-4 pt-2 pb-1" style={{ marginLeft: "7px", marginTop: "15px" }} >
+            <div className="px-5 pt-2 pb-1 flex-1 min-h-0 overflow-hidden">
               {loadingNotifications ? (
                 <div className="py-8 text-center text-xs text-gov-slate">
                   <div className="inline-block w-6 h-6 border-2 border-[#2196f3] border-t-transparent rounded-full animate-spin mb-2"></div>
@@ -708,26 +708,29 @@ export default function HomePage() {
               ) : (
                 <ul className="list-none m-0 p-0">
                   {notifications.slice(0, 5).map((n, idx) => (
-                    <li key={n.ID || idx} className="py-1">
+                    <li key={n.ID || idx} className="py-[4px]">
                       <a
                         href={n.Url || n.link || "/circulars"}
                         target={n.Url ? "_blank" : "_self"}
                         rel={n.Url ? "noopener noreferrer" : undefined}
                         className="flex items-start gap-2 no-underline group"
                       >
-                        <span className="mt-[3px] shrink-0 inline-flex items-center justify-center">
+                        <span className="mt-[2px] shrink-0 inline-flex items-center justify-center">
                           <img
                             src={notificationRowIcon}
                             alt=""
-                            className="w-[20px] h-[15px]"
+                            className="w-[18px] h-[14px]"
                             onError={(e) => {
                               e.currentTarget.style.display = "none";
                             }}
                           />
                         </span>
 
-                        <div className="text-[12.5px] leading-[22px] font-normal tracking-[0.01em]">
-                          <span className="text-[#222222] font-normal mr-2 inline-block" style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }} >
+                        <div
+                          className="text-[13px] leading-[1.38] font-normal tracking-[0.005em]"
+                          style={{ fontFamily: "'Mulish', sans-serif" }}
+                        >
+                          <span className="text-[#222222] font-normal mr-2 inline-block">
                             {n.NotificationDate
                               ? new Date(n.NotificationDate)
                                 .toLocaleDateString("en-GB", {
@@ -738,7 +741,7 @@ export default function HomePage() {
                                 .replace(/\//g, "-")
                               : n.date || ""}
                           </span>
-                          <span className="text-[#2196f3] font-normal" style={{ fontFamily: "'Mulish', sans-serif", fontSize: "12.5px", fontWeight: "normal" }}>
+                          <span className="text-[#2196f3] group-hover:underline font-normal">
                             {n.Title || n.title}
                             {isRecentNotification(n) && (
                               <img
@@ -760,7 +763,7 @@ export default function HomePage() {
                       </a>
 
                       {idx < Math.min(notifications.length, 5) - 1 && (
-                        <div className="mt-1.5 border-b-[1.2px] border-dotted border-[#131414]" />
+                        <div className="mt-[5px] border-b border-dotted border-[#222222]" />
                       )}
                     </li>
                   ))}
@@ -770,10 +773,10 @@ export default function HomePage() {
           </div>
 
           {/* View All Button */}
-          <div className="flex justify-end mt-auto border-t border-[#f1f5f9]">
+          <div className="flex justify-end shrink-0 mt-auto bg-white">
             <Link
               to="/circulars"
-              className="bg-[#2196f3]  text-white text-[14px] font-normal px-6 py-1.5 rounded-none transition-colors border-none outline-none focus:outline-none focus-visible:outline-none select-none"
+              className="bg-[#2ca0f6] hover:bg-[#1e88e5] text-white text-[14px] font-normal px-6 py-1.5 rounded-none transition-colors border-none outline-none focus:outline-none focus-visible:outline-none select-none"
             >
               View All
             </Link>
