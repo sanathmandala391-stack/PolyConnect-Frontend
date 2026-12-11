@@ -783,8 +783,8 @@ export default function HomePage() {
 
       {/* 3. Stats Section Header Strip (Exact match to Images 3 & 4) */}
       <div className="bg-[#35a5f1] py-2 px-4 mt-2 shadow-2xs">
-        <p className="text-center text-white text-[12.5px] font-normal tracking-wide m-0">
-          Current academic year student services statistics
+        <p className="text-center text-white text-[12.5px] font-normal tracking-wide m-0" style={{ fontFamily: "Mulish" }}>
+          Student services statistics
         </p>
       </div>
 

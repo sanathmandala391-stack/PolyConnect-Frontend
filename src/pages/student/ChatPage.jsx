@@ -120,7 +120,7 @@ export default function ChatPage() {
   // Keep page anchored cleanly at top when opening this route (never jump window down)
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    document.title = `Mentorship Room #${roomId} | SBTET Telangana Portal`;
+    document.title = "Official Mentorship Session | SBTET Telangana Portal";
     lastScrolledCountRef.current = 0;
     lastScrolledTailIdRef.current = null;
   }, [roomId]);
@@ -148,7 +148,7 @@ export default function ChatPage() {
         const found = allRooms.find((r) => String(r.id) === String(roomId));
         if (found) setRoom(found);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       isMounted = false;
@@ -178,8 +178,8 @@ export default function ChatPage() {
                 setMessages((prev) =>
                   prev
                     ? prev.map((msg) =>
-                        msg.sender?.id === user?.id ? { ...msg, isRead: true, read: true } : msg
-                      )
+                      msg.sender?.id === user?.id ? { ...msg, isRead: true, read: true } : msg
+                    )
                     : prev
                 );
               }
@@ -201,7 +201,7 @@ export default function ChatPage() {
 
               // Only mark as read when the RECEIVER receives someone else's message while in room
               if (incoming.sender?.id !== user?.id) {
-                api.post(`/seniors/chat/rooms/${roomId}/read`).catch(() => {});
+                api.post(`/seniors/chat/rooms/${roomId}/read`).catch(() => { });
               }
             }
           } catch {
@@ -265,7 +265,7 @@ export default function ChatPage() {
     setEmailSubject(`PolyConnect SBTET: Mentorship Session (${topicTitle})`);
     setEmailMessage(
       `Respected ${peerName},\n\n` +
-      `${myName} (PIN: ${myPin}) has requested your guidance in Mentorship Room #${roomId} regarding "${topicTitle}".\n\n` +
+      `${myName} (PIN: ${myPin}) has requested your guidance in your Official Mentorship Session regarding "${topicTitle}".\n\n` +
       `Session Link: ${window.location.origin}/student/seniors/chat/${roomId}\n\n` +
       `Please log in to PolyConnect to reply.\n\n` +
       `Regards,\nPolyConnect SBTET Mentorship Portal`
@@ -315,16 +315,16 @@ export default function ChatPage() {
         setMessages((prev) =>
           prev
             ? prev.map((m) =>
-                m.id === tempId
-                  ? {
-                      ...res.data,
-                      // Preserve local browser timestamp if server timestamp isn't offset-tagged cleanly
-                      sentAtEpochMs: res.data.sentAtEpochMs ?? nowMs,
-                      isRead: Boolean(res.data.isRead ?? res.data.read ?? false),
-                      pending: false,
-                    }
-                  : m
-              )
+              m.id === tempId
+                ? {
+                  ...res.data,
+                  // Preserve local browser timestamp if server timestamp isn't offset-tagged cleanly
+                  sentAtEpochMs: res.data.sentAtEpochMs ?? nowMs,
+                  isRead: Boolean(res.data.isRead ?? res.data.read ?? false),
+                  pending: false,
+                }
+                : m
+            )
             : [res.data]
         );
       }
@@ -365,7 +365,7 @@ export default function ChatPage() {
           destination: `/app/chat/${roomId}/typing`,
           body: JSON.stringify({ senderId: user?.id, typing: true }),
         });
-      } catch {}
+      } catch { }
     }
   }
 
@@ -464,13 +464,13 @@ export default function ChatPage() {
           </Link>
           <span className="text-gray-500 font-normal">/</span>
           <span className="font-bold" style={{ color: "black", fontSize: "14px" }}>
-            Session Room #{roomId}
+            Official Mentorship Session
           </span>
         </div>
       </div>
 
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#0b3c5d] text-white text-xs px-4 py-2 rounded-[2px] shadow-md border border-[#5ca0d3]">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#0b3c5d] text-white text-xs px-4 py-2 shadow-md border border-[#1C75BC]">
           {toastMessage}
         </div>
       )}
@@ -479,7 +479,7 @@ export default function ChatPage() {
       <div className="max-w-5xl mx-auto flex items-center justify-between flex-wrap gap-2">
         <Link
           to="/student/seniors"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b3c5d] hover:bg-[#e8f4fd] py-1.5 px-3 bg-white border border-[#bce8f1] rounded-[2px] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#003366] hover:bg-[#eef5fb] py-1.5 px-3 bg-white border border-gray-300 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Senior Mentors</span>
@@ -487,26 +487,25 @@ export default function ChatPage() {
 
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-[2px] border ${
-              connected
-                ? "bg-[#e8f5e9] text-[#2e7d32] border-[#c8e6c9]"
-                : "bg-gray-100 text-gray-600 border-gray-300"
-            }`}
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 border ${connected
+                ? "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]"
+                : "bg-[#f5f5f5] text-[#333333] border-gray-300"
+              }`}
           >
             <span className={`w-2 h-2 rounded-full ${connected ? "bg-[#2e7d32]" : "bg-gray-400"}`} />
             {connected ? "Live Connected" : "Sync Mode"}
           </span>
 
-          <span className="text-[11px] text-[#0b3c5d] font-bold bg-[#e8f4fd] border border-[#bce8f1] px-2.5 py-1 rounded-[2px]">
-            Room #{roomId}
+          <span className="text-[11px] text-[#003366] font-bold bg-[#f5f5f5] border border-gray-300 px-2.5 py-1 uppercase">
+            Official SBTET Mentorship Desk
           </span>
         </div>
       </div>
 
       {/* Main Government Mentorship Session Panel (Bounded height so page never jumps down) */}
-      <div className="max-w-5xl mx-auto bg-white border border-[#bce8f1] rounded-[3px] shadow-sm overflow-hidden flex flex-col h-[540px] max-h-[68vh] relative">
+      <div className="max-w-5xl mx-auto bg-white border border-gray-300 overflow-hidden flex flex-col h-[540px] max-h-[68vh] relative">
         {/* Government Panel Header */}
-        <div className="bg-[#5ca0d3] text-white px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 border-b border-[#4a8ec2]">
+        <div className="bg-[#1C75BC] text-white px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 border-b border-[#155a92]">
           <div
             onClick={() => setShowPeerInfoModal(true)}
             className="flex items-center gap-2.5 min-w-0 cursor-pointer"
@@ -591,10 +590,10 @@ export default function ChatPage() {
           className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#f8fafc]"
         >
           {/* Official SBTET Mentorship Banner */}
-          <div className="bg-[#d7eff5] border border-[#bce8f1] text-[#007b99] text-[11.5px] font-semibold px-3 py-2 rounded-[2px] flex items-center gap-2">
+          <div className="bg-[#eef5fb] border border-[#b8daff] text-[#003366] text-[11.5px] font-semibold px-3 py-2 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>
-              Official SBTET Telangana Senior Connect Session. Single tick (&check;) means sent; double blue tick (&check;&check;) confirms seen by recipient.
+              {"Official SBTET Telangana Senior Connect Session. Single tick (\u2713) means sent; double blue tick (\u2713\u2713) confirms seen by recipient."}
             </span>
           </div>
 
@@ -628,11 +627,10 @@ export default function ChatPage() {
           {systemAlerts.map((alert) => (
             <div
               key={alert.id}
-              className={`text-[11.5px] font-semibold px-3 py-2 rounded-[2px] border text-center ${
-                alert.type === "success"
+              className={`text-[11.5px] font-semibold px-3 py-2 rounded-[2px] border text-center ${alert.type === "success"
                   ? "bg-[#e8f5e9] border-[#c8e6c9] text-[#2e7d32]"
                   : "bg-[#fff8e1] border-[#ffe082] text-[#8d6e00]"
-              }`}
+                }`}
             >
               {alert.text}
             </div>
@@ -660,9 +658,8 @@ export default function ChatPage() {
                 className={`flex ${isMine ? "justify-end" : "justify-start"} items-end gap-1.5 group`}
               >
                 <div
-                  className={`opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 mb-1 ${
-                    isMine ? "order-first" : "order-last"
-                  }`}
+                  className={`opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 mb-1 ${isMine ? "order-first" : "order-last"
+                    }`}
                 >
                   <button
                     type="button"
@@ -689,11 +686,10 @@ export default function ChatPage() {
                 </div>
 
                 <div
-                  className={`max-w-[85%] sm:max-w-[74%] rounded-[3px] px-3.5 py-2 text-[12.5px] leading-relaxed ${
-                    isMine
+                  className={`max-w-[85%] sm:max-w-[74%] rounded-[3px] px-3.5 py-2 text-[12.5px] leading-relaxed ${isMine
                       ? "bg-[#0b3c5d] text-white"
                       : "bg-white text-gray-800 border border-[#bce8f1]"
-                  }`}
+                    }`}
                 >
                   {!isMine && (
                     <p className="text-[11px] font-bold text-[#007b99] mb-0.5">
@@ -705,9 +701,8 @@ export default function ChatPage() {
 
                   {/* Timestamp + Honest Single/Double Read Receipt */}
                   <div
-                    className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                      isMine ? "text-cyan-100" : "text-gray-500"
-                    }`}
+                    className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${isMine ? "text-cyan-100" : "text-gray-500"
+                      }`}
                   >
                     <span>{formattedTime}</span>
                     {isMine && (

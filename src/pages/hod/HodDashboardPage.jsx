@@ -249,6 +249,8 @@ export default function HodDashboardPage() {
 
   // Student Support / Complaints Queue state
   const [complaints, setComplaints] = useState([]);
+  const [showAllComplaints, setShowAllComplaints] = useState(false);
+  const [showAllNotices, setShowAllNotices] = useState(false);
   const [replyTargetId, setReplyTargetId] = useState(null);
   const [replyForm, setReplyForm] = useState({ status: "UNDER_REVIEW", hodResponse: "" });
   const [savingReply, setSavingReply] = useState(false);
@@ -348,12 +350,12 @@ export default function HodDashboardPage() {
 
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto space-y-4 p-4 font-sans">
+      <div className="max-w-[1280px] mx-auto space-y-4 p-4" style={{ fontFamily: "'Mulish', Arial, sans-serif" }}>
         <div className="flex items-center gap-3">
           <OfficialBackButton />
-          <h1 className="text-xl md:text-2xl font-bold text-[#0f2a4a]">Department HOD Dashboard</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-[#003366]">Department HOD Dashboard</h1>
         </div>
-        <div className="bg-red-50 border-l-4 border-red-600 p-4 rounded-r shadow-sm flex items-start gap-3">
+        <div className="bg-red-50 border-l-4 border-red-600 p-4 flex items-start gap-3">
           <svg className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
           </svg>
@@ -378,11 +380,19 @@ export default function HodDashboardPage() {
     departmentAverageAttendance,
   } = data;
 
+  const openComplaints = complaints.filter((c) => !["RESOLVED", "REJECTED"].includes(c.status));
+  const resolvedComplaintsCount = complaints.filter((c) => c.status === "RESOLVED").length;
+  const visibleComplaints = showAllComplaints ? complaints : openComplaints;
+  const visibleNotices = showAllNotices ? branchNotices : branchNotices.slice(0, 3);
+
   return (
-    <div className="w-full bg-white min-h-[75vh] font-sans text-[#1f2933] pb-12">
+    <div
+      className="w-full bg-white min-h-[75vh] text-[#222222] pb-12"
+      style={{ fontFamily: "'Mulish', Arial, sans-serif" }}
+    >
       {/* Official TG SBTET Breadcrumb Strip */}
       <div className="w-full bg-[#e9ecef] py-2.5 px-4 sm:px-6 md:px-10 border-b border-gray-300">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#333333]">
+        <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#333333]">
           <div>
             <Link to="/" className="font-bold text-[#003366] hover:underline">Home</Link>
             <span className="mx-1.5 text-gray-500">/</span>
@@ -390,48 +400,48 @@ export default function HodDashboardPage() {
             <span className="mx-1.5 text-gray-500">/</span>
             <span className="text-gray-600">HOD Dashboard</span>
           </div>
-          <div className="text-[11px] font-semibold text-[#003366]">
+          <div className="text-[11px] font-bold text-[#003366]">
             {currentDate}
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-5 space-y-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-10 pt-5 space-y-6">
         {/* Main Official Government Header Banner */}
-        <div className="relative overflow-hidden rounded-sm bg-gradient-to-r from-[#092240] via-[#0d3461] to-[#1C75BC] p-4 sm:p-6 text-white shadow-sm border-b-4 border-[#35a5f1]">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#092240] via-[#0d3461] to-[#1C75BC] p-4 sm:p-6 text-white border-b-4 border-[#35a5f1]">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <OfficialBackButton label="Return to Faculty Overview" />
               <div>
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[11px] text-sky-200 font-medium">{currentDate}</span>
+                <div className="text-[11px] text-sky-200 font-semibold uppercase tracking-wide mb-1">
+                  State Board of Technical Education &amp; Training, Telangana
                 </div>
-                <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
                   Head of Department (HOD) Dashboard
                 </h1>
-                <p className="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl font-light leading-relaxed">
+                <p className="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl leading-relaxed">
                   Department roster management, student registration approvals, examination attendance monitoring, and branch notices.
                 </p>
               </div>
             </div>
 
             {/* Government Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 lg:pt-0">
+            <div className="flex flex-wrap items-center gap-2 pt-1 lg:pt-0">
               <Link
                 to="/hod/approvals"
-                className="inline-flex items-center gap-1.5 bg-[#FF9933] hover:bg-[#e68524] text-[#092240] font-bold text-xs px-3.5 py-2.5 rounded-sm shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#FF9933] hover:bg-[#e68524] text-[#092240] font-bold text-xs px-3.5 py-2 uppercase"
               >
                 <span>Review Pending ({pendingApprovalsCount ?? 0})</span>
               </Link>
               <Link
                 to="/hod/certificates"
-                className="inline-flex items-center gap-1.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-xs px-3.5 py-2.5 rounded-sm shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-xs px-3.5 py-2 uppercase"
               >
                 <span>Certificate Requests ({pendingCertificatesCount ?? 0})</span>
               </Link>
               <Link
                 to="/hod/attendance"
-                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-3.5 py-2.5 rounded-sm border border-white/30 transition-colors"
+                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3.5 py-2 border border-white/30 uppercase"
               >
                 <span>Attendance Register</span>
               </Link>
@@ -469,246 +479,428 @@ export default function HodDashboardPage() {
       </div>
 
       {/* Split Department Records Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Card 1: Pending Student Registrations */}
-        <div className="bg-white rounded-sm border border-gray-300 overflow-hidden flex flex-col">
-          {/* Header Bar */}
-          <div className="bg-[#1C75BC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-white">
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              <span className="font-semibold text-xs sm:text-sm uppercase tracking-wide">Pending Student Approvals</span>
-            </div>
-
+        <div className="bg-white border border-gray-300 overflow-hidden flex flex-col">
+          <div className="bg-[#1C75BC] px-3.5 py-2 flex items-center justify-between gap-2 text-white">
+            <span className="font-bold text-xs uppercase tracking-wide">Pending Student Approvals</span>
             <Link
               to="/hod/approvals"
-              className="inline-flex items-center gap-1 text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-sm transition-colors text-white"
+              className="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-0.5 text-white uppercase"
             >
-              <span>View All</span>
-              <span>&rarr;</span>
+              View All &rarr;
             </Link>
           </div>
 
-          <div className="p-4 flex-1">
+          <div className="flex-1">
             {sortedPendingApprovals.length === 0 ? (
-              <p className="text-xs text-slate-500 py-6 text-center">No student registrations pending review.</p>
+              <p className="text-xs text-gray-600 py-8 text-center">No student registrations pending review.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 text-xs">
-                {sortedPendingApprovals.slice(0, 6).map((a) => (
-                  <li key={a.id} className="py-2.5 px-2 flex items-center justify-between hover:bg-slate-50/70 rounded transition-colors">
-                    <div>
-                      <p className="font-semibold text-slate-900">{a.student?.fullName || "Student"}</p>
-                      <p className="text-[11px] text-slate-500 font-mono">{a.student?.pin || a.student?.email}</p>
-                    </div>
-                    <StatusBadge status={a.status || "PENDING"} />
-                  </li>
-                ))}
-              </ul>
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#f5f5f5] text-[#333333] border-b border-gray-300">
+                    <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase">PIN / Email</th>
+                    <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase">Student Name</th>
+                    <th className="px-3 py-2 text-center font-bold uppercase">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {sortedPendingApprovals.slice(0, 6).map((a) => (
+                    <tr key={a.id} className="hover:bg-[#f9fbfd]">
+                      <td className="px-3 py-2 border-r border-gray-200 font-bold text-[#003366]">
+                        {a.student?.pin || a.student?.email || "—"}
+                      </td>
+                      <td className="px-3 py-2 border-r border-gray-200 font-semibold text-[#222222]">
+                        {a.student?.fullName || "Student"}
+                      </td>
+                      <td className="px-3 py-2 text-center">
+                        <StatusBadge status={a.status || "PENDING"} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
         </div>
 
-        {/* Card 2: Detention Risk Students (Clean Responsive Header) */}
-        <div className="bg-white rounded-sm border border-gray-300 overflow-hidden flex flex-col">
-          {/* Header Bar */}
-          <div className="bg-[#003366] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-white">
-            {/* Title & Count Badge */}
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm tracking-wide text-white">
-                Students with Low Attendance (&lt; 75%)
-              </span>
-              {/* <span className="bg-rose-500/20 text-rose-300 text-[10px] font-bold px-1.5 py-0.5 rounded border border-rose-500/30">
-                {/* {detentionRiskCount ?? 0} */}
-              {/* </span>  */}
-            </div>
-
-            {/* Controls Group: Sort Segmented Control + Full Register Button */}
-            <div className="flex items-center gap-2.5 ml-auto">
-              {/* Segmented Sort Pill */}
-              <div className="inline-flex items-center bg-[#07172b] p-0.5 rounded-md border border-slate-700/60 text-[11px]">
+        {/* Card 2: Detention Risk Students */}
+        <div className="bg-white border border-gray-300 overflow-hidden flex flex-col">
+          <div className="bg-[#003366] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-white">
+            <span className="font-bold text-xs uppercase tracking-wide text-white">
+              Low Attendance Students (&lt; 75%)
+            </span>
+            <div className="flex items-center gap-2 ml-auto">
+              <div className="inline-flex border border-white/30 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setSortField("pin")}
-                  className={`px-2.5 py-1 rounded transition-all font-medium ${
-                    sortField === "pin"
-                      ? "bg-[#35a5f1] text-white shadow-sm font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
+                  className={`px-2 py-0.5 font-bold uppercase cursor-pointer ${
+                    sortField === "pin" ? "bg-[#1C75BC] text-white" : "bg-transparent text-sky-200 hover:text-white"
                   }`}
-                  title="Sort numerically by Student PIN in ascending order"
                 >
-                  PIN ↑
+                  PIN &uarr;
                 </button>
                 <button
                   type="button"
                   onClick={() => setSortField("attendance")}
-                  className={`px-2.5 py-1 rounded transition-all font-medium ${
-                    sortField === "attendance"
-                      ? "bg-[#35a5f1] text-white shadow-sm font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
+                  className={`px-2 py-0.5 font-bold uppercase border-l border-white/30 cursor-pointer ${
+                    sortField === "attendance" ? "bg-[#1C75BC] text-white" : "bg-transparent text-sky-200 hover:text-white"
                   }`}
-                  title="Sort by Attendance % from lowest to highest"
                 >
-                  % ↑
+                  % &uarr;
                 </button>
               </div>
-
-              {/* Full Register Link */}
               <Link
                 to="/hod/attendance"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#35a5f1] hover:text-white bg-[#35a5f1]/10 hover:bg-[#35a5f1]/20 px-2.5 py-1 rounded border border-[#35a5f1]/30 transition-colors whitespace-nowrap"
+                className="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-0.5 text-white uppercase whitespace-nowrap"
               >
-                <span>Full Register</span>
-                <span>&rarr;</span>
+                Full Register &rarr;
               </Link>
             </div>
           </div>
 
-          <div className="p-4 flex-1">
+          <div className="flex-1">
             {sortedDetentionRisks.length === 0 ? (
-              <p className="text-xs text-slate-500 py-6 text-center">
+              <p className="text-xs text-gray-600 py-8 text-center">
                 All department students currently meet the 75% examination eligibility criteria.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100 text-xs">
-                {sortedDetentionRisks.slice(0, 6).map((att) => (
-                  <li key={att.id} className="py-2.5 px-2 flex items-center justify-between hover:bg-rose-50/30 rounded transition-colors">
-                    <div>
-                      <p className="font-mono font-bold text-[#0f2a4a] tracking-wide" style={{fontFamily: "'Mulish', sans-serif"}}>{att.studentPin}</p>
-                      <p className="text-[11px] text-slate-500">Exam Eligibility Cutoff</p>
-                    </div>
-                    <span className="font-mono font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded text-xs shadow-2xs" style={{fontFamily: "'Mulish', sans-serif", fontWeight: "600"}}>
-                      {att.examEligibilityPercentage}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#f5f5f5] text-[#333333] border-b border-gray-300">
+                    <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase">S.No</th>
+                    <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase">Student PIN</th>
+                    <th className="px-3 py-2 text-center font-bold uppercase">Exam Attendance %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {sortedDetentionRisks.slice(0, 6).map((att, idx) => (
+                    <tr key={att.id} className="hover:bg-[#f9fbfd]">
+                      <td className="px-3 py-2 border-r border-gray-200 text-gray-600 font-semibold w-12">
+                        {idx + 1}
+                      </td>
+                      <td className="px-3 py-2 border-r border-gray-200 font-bold text-[#003366]">
+                        {att.studentPin}
+                      </td>
+                      <td className="px-3 py-2 text-center">
+                        <span className="inline-block font-bold text-[#b71c1c] bg-[#ffebee] border border-[#ef9a9a] px-2 py-0.5 text-[11px]">
+                          {att.examEligibilityPercentage}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
         </div>
-
       </div>
 
-      {/* Department Notices Publisher (Strictly Branch-Scoped) + Student Complaints Support Queue */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Card 3: Branch-Exclusive HOD Notices */}
-        <div className="bg-white rounded-sm border border-slate-300 shadow-gov overflow-hidden flex flex-col">
-          <div className="bg-[#0b3d63] px-4 py-3 text-white flex items-center justify-between border-b-2 border-[#FF9933]">
-            <span className="font-bold text-sm tracking-wide">Publish Notice (Your Branch Students Only)</span>
-            <span className="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-sm">BRANCH SCOPED</span>
+      {/* Official Department Notices Publisher & Student Grievance Register */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 5 Cols: Branch-Exclusive HOD Notices */}
+        <div className="lg:col-span-5 bg-white border border-gray-300 overflow-hidden">
+          <div className="bg-[#1C75BC] px-3.5 py-2 text-white flex items-center justify-between gap-2">
+            <span className="font-bold text-xs uppercase tracking-wide">
+              Publish Branch Notice
+            </span>
+            <span className="text-[10px] font-bold bg-white/15 px-2 py-0.5 uppercase">
+              Department Students Only
+            </span>
           </div>
-          <div className="p-4 space-y-4 text-xs">
+
+          <div className="text-xs">
             {noticeFeedback && (
-              <div className="bg-[#eaf3fa] border-l-4 border-[#1b75bb] text-[#0b3d63] p-2.5 font-semibold">
+              <div className="bg-[#e8f5e9] border-b border-[#a5d6a7] text-[#1b5e20] px-3.5 py-2 font-semibold">
                 {noticeFeedback}
               </div>
             )}
-            <form onSubmit={handlePublishNotice} className="bg-[#f4f8fc] border border-slate-200 p-3 rounded-sm space-y-2.5">
-              <input
-                type="text"
-                required
-                placeholder="Notice Title (e.g. Internal Lab Viva Schedule)"
-                value={noticeForm.title}
-                onChange={(e) => setNoticeForm((f) => ({ ...f, title: e.target.value }))}
-                className="gov-input text-xs py-1.5"
-              />
-              <textarea
-                rows={3}
-                required
-                placeholder="Full notice details for your department students..."
-                value={noticeForm.content}
-                onChange={(e) => setNoticeForm((f) => ({ ...f, content: e.target.value }))}
-                className="gov-input text-xs py-1.5"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <select
-                    value={noticeForm.priority}
-                    onChange={(e) => setNoticeForm((f) => ({ ...f, priority: e.target.value }))}
-                    className="gov-input text-xs py-1 w-32"
-                  >
-                    <option value="NORMAL">Normal</option>
-                    <option value="URGENT">Urgent</option>
-                    <option value="CRITICAL">Critical</option>
-                  </select>
-                  <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={noticeForm.sendEmail}
-                      onChange={(e) => setNoticeForm((f) => ({ ...f, sendEmail: e.target.checked }))}
-                    />
-                    <span>Email branch students</span>
+
+            <form onSubmit={handlePublishNotice} className="divide-y divide-gray-300">
+              <div className="p-3 space-y-2.5 bg-white">
+                <div>
+                  <label htmlFor="hod-notice-title" className="block text-[11px] font-bold text-[#333333] uppercase mb-1">
+                    Notice Title *
                   </label>
+                  <input
+                    id="hod-notice-title"
+                    type="text"
+                    required
+                    placeholder="e.g. Internal Lab Viva Schedule / Assignment Deadline"
+                    value={noticeForm.title}
+                    onChange={(e) => setNoticeForm((f) => ({ ...f, title: e.target.value }))}
+                    className="w-full h-[34px] px-2.5 py-1 text-xs text-[#222222] bg-white border border-[#ced4da] focus:outline-none focus:border-[#1C75BC]"
+                  />
                 </div>
-                <button
-                  type="submit"
-                  disabled={publishingNotice}
-                  className="bg-[#0b3d63] hover:bg-[#1b75bb] text-white font-bold px-3.5 py-1.5 rounded-sm cursor-pointer disabled:opacity-60"
-                >
-                  {publishingNotice ? "Publishing…" : "Publish Branch Notice"}
-                </button>
+                <div>
+                  <label htmlFor="hod-notice-content" className="block text-[11px] font-bold text-[#333333] uppercase mb-1">
+                    Notice Particulars *
+                  </label>
+                  <textarea
+                    id="hod-notice-content"
+                    rows={3}
+                    required
+                    placeholder="Enter complete notice instructions for your branch students"
+                    value={noticeForm.content}
+                    onChange={(e) => setNoticeForm((f) => ({ ...f, content: e.target.value }))}
+                    className="w-full px-2.5 py-2 text-xs text-[#222222] bg-white border border-[#ced4da] focus:outline-none focus:border-[#1C75BC]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <select
+                      aria-label="Notice priority"
+                      value={noticeForm.priority}
+                      onChange={(e) => setNoticeForm((f) => ({ ...f, priority: e.target.value }))}
+                      className="h-[32px] px-2 text-xs text-[#222222] bg-white border border-[#ced4da] focus:outline-none focus:border-[#1C75BC]"
+                    >
+                      <option value="NORMAL">Normal</option>
+                      <option value="URGENT">Urgent</option>
+                      <option value="CRITICAL">Critical</option>
+                    </select>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#333333] cursor-pointer whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={noticeForm.sendEmail}
+                        onChange={(e) => setNoticeForm((f) => ({ ...f, sendEmail: e.target.checked }))}
+                      />
+                      <span>Email branch students</span>
+                    </label>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={publishingNotice}
+                    className="bg-[#003366] hover:bg-[#1C75BC] text-white font-bold text-xs px-4 py-2 uppercase cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {publishingNotice ? "Publishing…" : "Publish Notice"}
+                  </button>
+                </div>
               </div>
             </form>
 
-            <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Recent Branch Notices ({branchNotices.length})
-              </h3>
+            {/* Recent Branch Notices Register */}
+            <div className="border-t border-gray-300">
+              <div className="bg-[#f5f5f5] px-3.5 py-2 border-b border-gray-300 flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase text-[#333333]">
+                  Recent Branch Notices ({branchNotices.length})
+                </span>
+                {branchNotices.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllNotices((v) => !v)}
+                    className="text-[11px] font-bold text-[#1C75BC] hover:underline uppercase cursor-pointer"
+                  >
+                    {showAllNotices ? "Show Less" : `View All (${branchNotices.length})`}
+                  </button>
+                )}
+              </div>
+
               {branchNotices.length === 0 ? (
-                <p className="text-slate-500 text-center py-4">No branch notices published yet.</p>
+                <p className="text-gray-600 text-center py-5 text-xs">No branch notices published yet.</p>
               ) : (
-                <ul className="divide-y divide-slate-100">
-                  {branchNotices.slice(0, 5).map((n) => (
-                    <li key={n.id} className="py-2">
-                      <p className="font-bold text-[#0f2a4a]">{n.title}</p>
-                      <p className="text-[11px] text-slate-600 line-clamp-2">{n.content}</p>
-                    </li>
+                <div className="divide-y divide-gray-200">
+                  {visibleNotices.map((n) => (
+                    <div key={n.id} className="px-3.5 py-2.5 bg-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-bold text-[#003366]">{n.title}</p>
+                        <span className="text-[10px] font-bold px-2 py-0.5 border border-gray-300 bg-[#f5f5f5] text-[#333333] uppercase">
+                          {n.priority || "NORMAL"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-gray-700 mt-1 leading-relaxed">{n.content}</p>
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Card 4: Student Complaints & Grievance Queue */}
-        <div className="bg-white rounded-sm border border-slate-300 shadow-gov overflow-hidden flex flex-col">
-          <div className="bg-[#092240] px-4 py-3 text-white flex items-center justify-between border-b-2 border-[#35a5f1]">
-            <span className="font-bold text-sm tracking-wide">
-              Student Support &amp; Complaints ({complaints.length})
+        {/* Right 7 Cols: Official Student Complaints & Grievance Register */}
+        <div className="lg:col-span-7 bg-white border border-gray-300 overflow-hidden">
+          <div className="bg-[#003366] px-3.5 py-2 text-white flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-xs uppercase tracking-wide">
+              Student Support &amp; Grievance Register ({complaints.length})
             </span>
-            <span className="text-[10px] font-mono bg-[#FF9933] text-[#092240] font-bold px-2 py-0.5 rounded-sm">
-              {complaints.filter((c) => !["RESOLVED", "REJECTED"].includes(c.status)).length} OPEN
+            <span className="text-[11px] font-bold bg-[#FF9933] text-[#092240] px-2 py-0.5 uppercase">
+              {openComplaints.length} Open
             </span>
           </div>
-          <div className="p-4 flex-1 text-xs">
-            {complaints.length === 0 ? (
-              <p className="text-slate-500 py-8 text-center">No student complaints filed in your department.</p>
-            ) : (
-              <div className="space-y-3">
-                {complaints.slice(0, 6).map((c) => (
-                  <div key={c.id} className="border border-slate-200 rounded-sm p-3 bg-[#f4f8fc]/50 space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-[#0b3d63]">
-                        {c.ticketNumber} • {c.studentPin}
-                      </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-sm bg-white border border-slate-300">
-                        {c.status}
-                      </span>
-                    </div>
-                    <p className="font-bold text-[#0f2a4a]">{c.subject}</p>
-                    <p className="text-[11px] text-slate-700">{c.description}</p>
-                    {c.hodResponse && (
-                      <p className="text-[11px] text-[#2e7d32] font-semibold">HOD Reply: {c.hodResponse}</p>
-                    )}
 
-                    {replyTargetId === c.id ? (
-                      <div className="pt-2 space-y-2 border-t border-slate-200">
-                        <div className="flex gap-2">
+          {/* Summary & History Toggle Bar */}
+          <div className="bg-[#f9fafb] border-b border-gray-300 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-[#333333]">
+                Open / Pending: <strong className="text-[#b45309]">{openComplaints.length}</strong>
+              </span>
+              <span className="text-gray-300">|</span>
+              <span className="text-[#333333]">
+                Resolved: <strong className="text-[#1b5e20]">{resolvedComplaintsCount}</strong>
+              </span>
+              <span className="text-gray-300">|</span>
+              <span className="text-[#333333]">
+                Total: <strong className="text-[#003366]">{complaints.length}</strong>
+              </span>
+            </div>
+            {complaints.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAllComplaints((v) => !v);
+                  setReplyTargetId(null);
+                }}
+                className={`px-3 py-1.5 text-[11px] font-bold uppercase cursor-pointer ${
+                  showAllComplaints
+                    ? "bg-white text-[#003366] border border-[#003366] hover:bg-gray-100"
+                    : "bg-[#1C75BC] hover:bg-[#155a92] text-white"
+                }`}
+              >
+                {showAllComplaints
+                  ? "Show Open Only"
+                  : `View Complaint Status & History (${complaints.length})`}
+              </button>
+            )}
+          </div>
+
+          <div className="text-xs">
+            {complaints.length === 0 ? (
+              <p className="text-gray-600 py-8 text-center">No student complaints filed in your department.</p>
+            ) : visibleComplaints.length === 0 ? (
+              <div className="px-4 py-8 text-center space-y-2">
+                <p className="text-xs text-gray-600">
+                  No open complaints pending action. {complaints.length} resolved/closed record(s) archived.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAllComplaints(true)}
+                  className="bg-[#003366] hover:bg-[#1C75BC] text-white font-bold text-xs px-4 py-1.5 uppercase cursor-pointer"
+                >
+                  View Complaint Status &amp; History ({complaints.length})
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Desktop Official Register Table */}
+                <div className="hidden md:block">
+                  <table className="w-full border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#f5f5f5] text-[#333333] border-b border-gray-300">
+                        <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase whitespace-nowrap">Ref No / PIN</th>
+                        <th className="px-3 py-2 text-left border-r border-gray-300 font-bold uppercase">Subject &amp; Details</th>
+                        <th className="px-3 py-2 text-center border-r border-gray-300 font-bold uppercase">Status</th>
+                        <th className="px-3 py-2 text-center font-bold uppercase">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-300">
+                      {visibleComplaints.map((c) => (
+                        <tr key={c.id} className="align-top hover:bg-[#f9fbfd]">
+                          <td className="px-3 py-2.5 border-r border-gray-300 whitespace-nowrap">
+                            <div className="font-bold text-[#003366]">{c.ticketNumber}</div>
+                            <div className="text-[11px] font-semibold text-gray-600 mt-0.5">{c.studentPin}</div>
+                          </td>
+                          <td className="px-3 py-2.5 border-r border-gray-300">
+                            <div className="font-bold text-[#003366]">{c.subject}</div>
+                            <div className="text-gray-700 mt-0.5 leading-snug">{c.description}</div>
+                            {c.hodResponse && (
+                              <div className="mt-1.5 bg-[#e8f5e9] border-l-2 border-[#2e7d32] px-2 py-1 text-[11px] text-[#1b5e20] font-semibold">
+                                HOD Remarks: {c.hodResponse}
+                              </div>
+                            )}
+                            {replyTargetId === c.id && (
+                              <div className="mt-2.5 p-2.5 bg-[#f5f5f5] border border-gray-300 space-y-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                  <select
+                                    value={replyForm.status}
+                                    onChange={(e) => setReplyForm((f) => ({ ...f, status: e.target.value }))}
+                                    className="sm:col-span-4 h-[32px] px-2 text-xs bg-white border border-[#ced4da] focus:outline-none focus:border-[#1C75BC]"
+                                  >
+                                    <option value="UNDER_REVIEW">Under Review</option>
+                                    <option value="ACTION_REQUIRED">Action Required</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                    <option value="REJECTED">Rejected</option>
+                                  </select>
+                                  <input
+                                    type="text"
+                                    placeholder="Official resolution remarks to email student"
+                                    value={replyForm.hodResponse}
+                                    onChange={(e) => setReplyForm((f) => ({ ...f, hodResponse: e.target.value }))}
+                                    className="sm:col-span-8 h-[32px] px-2.5 text-xs bg-white border border-[#ced4da] focus:outline-none focus:border-[#1C75BC]"
+                                  />
+                                </div>
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setReplyTargetId(null)}
+                                    className="px-3 py-1 bg-white border border-gray-400 text-[#333333] font-bold uppercase cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={savingReply}
+                                    onClick={() => handleRespondComplaint(c.id)}
+                                    className="px-3 py-1 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold uppercase cursor-pointer disabled:opacity-60"
+                                  >
+                                    {savingReply ? "Saving…" : "Save & Notify Student"}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 border-r border-gray-300 text-center whitespace-nowrap">
+                            <span className="inline-block text-[10px] font-bold px-2 py-0.5 bg-[#f5f5f5] border border-gray-300 text-[#333333] uppercase">
+                              {String(c.status).replace(/_/g, " ")}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReplyTargetId(replyTargetId === c.id ? null : c.id);
+                                setReplyForm({
+                                  status: c.status === "SUBMITTED" ? "UNDER_REVIEW" : c.status,
+                                  hodResponse: c.hodResponse || "",
+                                });
+                              }}
+                              className="px-2.5 py-1 bg-[#1C75BC] hover:bg-[#155a92] text-white font-bold text-[11px] uppercase cursor-pointer"
+                            >
+                              {replyTargetId === c.id ? "Close" : "Update / Reply"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Stacked Register (Zero Horizontal Scroll) */}
+                <div className="md:hidden divide-y divide-gray-300">
+                  {visibleComplaints.map((c) => (
+                    <div key={c.id} className="p-3 space-y-2 bg-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-[#003366]">
+                          {c.ticketNumber} &bull; {c.studentPin}
+                        </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 bg-[#f5f5f5] border border-gray-300 uppercase">
+                          {String(c.status).replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      <p className="font-bold text-[#003366]">{c.subject}</p>
+                      <p className="text-[11px] text-gray-700 leading-relaxed">{c.description}</p>
+                      {c.hodResponse && (
+                        <div className="bg-[#e8f5e9] border-l-2 border-[#2e7d32] px-2.5 py-1.5 text-[11px] text-[#1b5e20] font-semibold">
+                          HOD Remarks: {c.hodResponse}
+                        </div>
+                      )}
+
+                      {replyTargetId === c.id ? (
+                        <div className="p-2.5 bg-[#f5f5f5] border border-gray-300 space-y-2">
                           <select
                             value={replyForm.status}
                             onChange={(e) => setReplyForm((f) => ({ ...f, status: e.target.value }))}
-                            className="gov-input text-xs py-1 w-40"
+                            className="w-full h-[32px] px-2 text-xs bg-white border border-[#ced4da]"
                           >
                             <option value="UNDER_REVIEW">Under Review</option>
                             <option value="ACTION_REQUIRED">Action Required</option>
@@ -717,32 +909,30 @@ export default function HodDashboardPage() {
                           </select>
                           <input
                             type="text"
-                            placeholder="Resolution remarks to email student…"
+                            placeholder="Official remarks to email student"
                             value={replyForm.hodResponse}
                             onChange={(e) => setReplyForm((f) => ({ ...f, hodResponse: e.target.value }))}
-                            className="gov-input text-xs py-1 flex-1"
+                            className="w-full h-[32px] px-2.5 text-xs bg-white border border-[#ced4da]"
                           />
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setReplyTargetId(null)}
+                              className="px-3 py-1 bg-white border border-gray-400 text-[#333333] font-bold uppercase cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingReply}
+                              onClick={() => handleRespondComplaint(c.id)}
+                              className="px-3 py-1 bg-[#2e7d32] text-white font-bold uppercase cursor-pointer disabled:opacity-60"
+                            >
+                              {savingReply ? "Saving…" : "Save & Notify"}
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex gap-2 justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setReplyTargetId(null)}
-                            className="px-2.5 py-1 border border-slate-300 rounded-sm cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            disabled={savingReply}
-                            onClick={() => handleRespondComplaint(c.id)}
-                            className="px-3 py-1 bg-[#2e7d32] text-white font-bold rounded-sm cursor-pointer disabled:opacity-60"
-                          >
-                            {savingReply ? "Sending…" : "Save & Notify Student"}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="pt-1">
+                      ) : (
                         <button
                           type="button"
                           onClick={() => {
@@ -752,15 +942,15 @@ export default function HodDashboardPage() {
                               hodResponse: c.hodResponse || "",
                             });
                           }}
-                          className="text-[11px] font-bold text-[#1b75bb] hover:underline cursor-pointer"
+                          className="bg-[#1C75BC] hover:bg-[#155a92] text-white font-bold text-[11px] px-3 py-1.5 uppercase cursor-pointer"
                         >
-                          Update Status / Respond &rarr;
+                          Update Status / Respond
                         </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>

@@ -456,29 +456,29 @@ export default function SeniorsPage() {
       </div>
 
       {isCurrentUserFinalYear && (
-        <div className="max-w-5xl mx-auto mb-3 bg-[#eef6fc] border border-[#bce8f1] border-l-4 border-l-[#0f4c81] rounded-[2px] px-4 py-2.5 text-xs text-[#0b3960]">
-          <span className="font-bold uppercase tracking-wide text-[#0f4c81]">
-            Senior Mentor Mode (5th / 6th Sem • {userBranchLabel}):{" "}
+        <div className="max-w-5xl mx-auto mb-3 bg-[#f5f7fa] border border-gray-300 border-l-4 border-l-[#003366] px-4 py-2.5 text-xs text-[#222222]">
+          <span className="font-bold uppercase tracking-wide text-[#003366]">
+            Official Senior Mentor Portal ({userBranchLabel} • 5th / 6th Sem):{" "}
           </span>
           <span>
-            Showing 1st–4th semester students and incoming sessions from your branch only. 5th &amp; 6th semester peers cannot connect with each other; juniors initiate doubt sessions.
+            Displaying verified 1st–4th semester students and incoming academic doubt sessions in your branch. Junior students initiate official mentorship requests.
           </span>
         </div>
       )}
 
       {/* Main Directory Container */}
-      <div className="max-w-5xl mx-auto bg-white border border-[#bce8f1] rounded-[3px] shadow-xs overflow-hidden">
+      <div className="max-w-5xl mx-auto bg-white border border-gray-300 overflow-hidden">
         {/* Government Blue Panel Bar */}
-        <div className="bg-[#5ca0d3] text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b border-[#4a8ec2]">
-          <span className="text-[13px] font-bold uppercase tracking-wide">
+        <div className="bg-[#1C75BC] text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b border-[#155a92]">
+          <span className="text-[12.5px] font-bold uppercase tracking-wide">
             {isCurrentUserFinalYear
-              ? `${userBranchLabel} — Students & Doubt Sessions (${filteredChats.length})`
+              ? `${userBranchLabel} — Students & Official Doubt Sessions (${filteredChats.length})`
               : `Verified Senior Mentors — ${userBranchLabel} (${filteredChats.length})`}
           </span>
           <button
             type="button"
             onClick={refreshPresence}
-            className="text-[11px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-[2px] border border-white/30 cursor-pointer flex items-center gap-1.5"
+            className="text-[11px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 border border-white/30 cursor-pointer flex items-center gap-1.5 font-semibold"
           >
             <span className={`w-2 h-2 rounded-full ${isUserOnline(user?.id) ? "bg-emerald-300" : "bg-gray-300"}`} />
             <span>{isUserOnline(user?.id) ? "Live Portal Connected" : "Refresh Status"}</span>
@@ -486,15 +486,15 @@ export default function SeniorsPage() {
         </div>
 
         {/* Search & Filter Strip */}
-        <div className="p-3.5 bg-[#f7fbfe] border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 bg-[#f5f5f5] border-b border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search mentor by name, branch, college, or subject..."
-              className="w-full bg-white border border-gray-300 rounded-[2px] pl-9 pr-8 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#2196f3]"
+              placeholder="Search by student/mentor name, college, or subject..."
+              className="w-full bg-white border border-[#ced4da] pl-9 pr-8 py-1.5 text-xs text-gray-800 placeholder-gray-500 focus:outline-none focus:border-[#1C75BC]"
             />
             {searchQuery && (
               <button
@@ -509,7 +509,7 @@ export default function SeniorsPage() {
 
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: "all", label: "All Mentors", count: unifiedChats.length },
+              { id: "all", label: "All Records", count: unifiedChats.length },
               { id: "online", label: "Online", count: unifiedChats.filter((c) => c.isOnline).length },
               { id: "active", label: "Active Sessions", count: rooms.length },
               { id: "offline", label: "Offline", count: unifiedChats.filter((c) => !c.isOnline).length },
@@ -520,10 +520,10 @@ export default function SeniorsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`text-xs px-3 py-1 rounded-[2px] border cursor-pointer transition-colors ${
+                  className={`text-xs px-3 py-1 border cursor-pointer transition-colors ${
                     isActive
-                      ? "bg-[#2196f3] text-white border-[#2196f3] font-bold"
-                      : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 font-medium"
+                      ? "bg-[#003366] text-white border-[#003366] font-bold"
+                      : "bg-white text-[#333333] border-gray-300 hover:bg-gray-100 font-semibold"
                   }`}
                 >
                   {tab.label} ({tab.count})
@@ -608,9 +608,9 @@ export default function SeniorsPage() {
                         </span>
                       </div>
 
-                      <p className="text-[12px] text-gray-600 truncate">
+                      <p className="text-[12px] text-gray-700 truncate">
                         {item.hasActiveRoom
-                          ? `Session #${item.roomId}: ${item.topic}`
+                          ? `Official Mentorship Session: ${item.topic}`
                           : item.skills}
                       </p>
                     </div>
@@ -645,9 +645,9 @@ export default function SeniorsPage() {
                           type="button"
                           disabled={startingId === item.userId}
                           onClick={() => handleOpenChat(item.userId, item.roomId)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold bg-[#107c41] hover:bg-[#0c6233] text-white rounded-[2px] cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold bg-[#107c41] hover:bg-[#0c6233] text-white cursor-pointer disabled:opacity-50 uppercase"
                         >
-                          <span>{startingId === item.userId ? "Opening…" : item.hasActiveRoom ? `Open Session #${item.roomId}` : "Start Session"}</span>
+                          <span>{startingId === item.userId ? "Opening…" : item.hasActiveRoom ? "Open Session" : "Start Session"}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </>

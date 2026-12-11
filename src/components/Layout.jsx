@@ -9,6 +9,7 @@ export default function Layout() {
   const isFullWidthPage =
     path.startsWith("/contact-us") ||
     path.startsWith("/contactus") ||
+    path.startsWith("/feedback") ||
     path.startsWith("/sitemap") ||
     path.startsWith("/site-map") ||
     path.startsWith("/tenders") ||

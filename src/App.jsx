@@ -55,6 +55,7 @@ const DisclaimerPage = lazyWithRetry(() => import("./pages/DisclaimerPage"));
 const HierarchyPage = lazyWithRetry(() => import("./pages/HierarchyPage"));
 const TendersPage = lazyWithRetry(() => import("./pages/TendersPage"));
 const EcetPapersPage = lazyWithRetry(() => import("./pages/ecet/EcetPapersPage"));
+const FeedbackPage = lazyWithRetry(() => import("./pages/FeedbackPage"));
 const PolyConnectFeaturesPage = lazyWithRetry(() => import("./pages/PolyConnectFeaturesPage"));
 // Student Pages (Lazy Loaded)
 const StudentDashboardPage = lazyWithRetry(() => import("./pages/student/StudentDashboardPage"));
@@ -129,6 +130,8 @@ function AppRoutes() {
             <Route path="/why-polyconnect" element={<PolyConnectFeaturesPage />} />
             <Route path="/contact-us" element={<ContactUsPage />} />
             <Route path="/Contact-Us" element={<Navigate to="/contact-us" replace />} />
+            <Route path="/feedback" element={<FeedbackPage />} />
+            <Route path="/Feedback" element={<FeedbackPage />} />
             <Route path="/sitemap" element={<SitemapPage />} />
             <Route path="/Sitemap" element={<SitemapPage />} />
             <Route path="/site-map" element={<SitemapPage />} />
