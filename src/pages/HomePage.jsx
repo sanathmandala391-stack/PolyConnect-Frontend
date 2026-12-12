@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ExternalLink, ChevronRight, X, Clock, GraduationCap, CheckCircle } from "lucide-react";
 import api from "../api/client";
 import WhatsNew from "../WhatsNew";
+import NotificationTicker from "../components/NotificationTicker";
 import notificationIcon from "../images/ic.png";
 import notificationRowIcon from "../images/row.png";
 import sbLogo from "../images/sb.png";
@@ -706,68 +707,13 @@ export default function HomePage() {
                   No notifications recorded currently.
                 </div>
               ) : (
-                <ul className="list-none m-0 p-0">
-                  {notifications.slice(0, 5).map((n, idx) => (
-                    <li key={n.ID || idx} className="py-[4px]">
-                      <a
-                        href={n.Url || n.link || "/circulars"}
-                        target={n.Url ? "_blank" : "_self"}
-                        rel={n.Url ? "noopener noreferrer" : undefined}
-                        className="flex items-start gap-2 no-underline group"
-                      >
-                        <span className="mt-[2px] shrink-0 inline-flex items-center justify-center">
-                          <img
-                            src={notificationRowIcon}
-                            alt=""
-                            className="w-[18px] h-[14px]"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        </span>
-
-                        <div
-                          className="text-[13px] leading-[1.38] font-normal tracking-[0.005em]"
-                          style={{ fontFamily: "'Mulish', sans-serif" }}
-                        >
-                          <span className="text-[#222222] font-normal mr-2 inline-block">
-                            {n.NotificationDate
-                              ? new Date(n.NotificationDate)
-                                .toLocaleDateString("en-GB", {
-                                  day: "2-digit",
-                                  month: "2-digit",
-                                  year: "numeric",
-                                })
-                                .replace(/\//g, "-")
-                              : n.date || ""}
-                          </span>
-                          <span className="text-[#2196f3] group-hover:underline font-normal">
-                            {n.Title || n.title}
-                            {isRecentNotification(n) && (
-                              <img
-                                src={newGif || NEW_GIF_URL}
-                                alt="New"
-                                className="inline-block h-[13px] w-auto align-middle ml-1.5 select-none"
-                                onError={(e) => {
-                                  if (!e.currentTarget.dataset.retried) {
-                                    e.currentTarget.dataset.retried = "true";
-                                    e.currentTarget.src = NEW_GIF_URL;
-                                  } else {
-                                    e.currentTarget.style.display = "none";
-                                  }
-                                }}
-                              />
-                            )}
-                          </span>
-                        </div>
-                      </a>
-
-                      {idx < Math.min(notifications.length, 5) - 1 && (
-                        <div className="mt-[5px] border-b border-dotted border-[#222222]" />
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                <NotificationTicker
+                  items={notifications}
+                  rowIcon={notificationRowIcon}
+                  newGif={newGif}
+                  newGifUrl={NEW_GIF_URL}
+                  isRecentNotification={isRecentNotification}
+                />
               )}
             </div>
           </div>
