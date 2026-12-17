@@ -29,7 +29,16 @@ export default function Layout() {
     path.startsWith("/student/support") ||
     path.startsWith("/student/certificates") ||
     path.startsWith("/hod/dashboard") ||
-    path.startsWith("/hod/certificates");
+    path.startsWith("/hod/certificates") ||
+    path.startsWith("/coming-soon") ||
+    path.startsWith("/ccic") ||
+    path.startsWith("/skilling") ||
+    path.startsWith("/staff") ||
+    path.startsWith("/polycet") ||
+    path.startsWith("/institutions") ||
+    path.startsWith("/events") ||
+    path.startsWith("/faqs") ||
+    path.startsWith("/sample-page");
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full max-w-full overflow-x-clip relative">

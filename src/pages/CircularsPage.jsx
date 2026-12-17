@@ -48,7 +48,7 @@ export default function CircularsPage() {
       .get("/sbtet/circulars")
       .then((res) => {
         if (!isMounted) return;
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           const sorted = [...res.data].sort(
             (a, b) =>
               new Date(b.timeStamp || b.NotificationDate || 0) -

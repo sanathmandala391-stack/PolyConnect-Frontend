@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import api from "../api/client";
 
 const SBTET_VISITOR_API_PROXIED = "/sbtet-api/PreExamination/GetWebSiteVisiterCount";
 const SBTET_VISITOR_API_DIRECT = "https://www.sbtet.telangana.gov.in/api/api/PreExamination/GetWebSiteVisiterCount";
@@ -20,19 +21,17 @@ export default function GovFooter() {
     let isMounted = true;
 
     async function fetchVisitorCount() {
-      // 1. Try proxied path first to prevent browser CORS, then try direct SBTET endpoint
-      const endpoints = [SBTET_VISITOR_API_PROXIED, SBTET_VISITOR_API_DIRECT];
+      const loaders = [
+        () => api.get("/sbtet/visitor-count").then((res) => res.data),
+        () => fetch(SBTET_VISITOR_API_PROXIED, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
+        () => fetch(SBTET_VISITOR_API_DIRECT, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
+      ];
 
-      for (const url of endpoints) {
+      for (const load of loaders) {
         try {
-          const res = await fetch(url, {
-            headers: {
-              Accept: "application/json",
-            },
-          });
-          if (!res.ok) continue;
+          const data = await load();
+          if (!data) continue;
 
-          const data = await res.json();
           const count =
             data?.Table?.[0]?.WebsiteVisitedCount ??
             data?.Table1?.[0]?.WebsiteVisitedCount ??

@@ -237,22 +237,24 @@ export default function GovHeader() {
               </span>
               <div className="flex items-center gap-1.5">
                 <a
-                  href="#"
+                  href="https://www.facebook.com/profile.php?id=100076925755314"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label="Facebook"
                   // className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#35a5f1] text-white flex items-center justify-center text-[10px] sm:text-xs hover:opacity-80 transition-opacity"
                   className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#368ec9] hover:bg-[#094088] text-white flex items-center justify-center text-[10px] sm:text-xs hover:opacity-80 hover:rotate-[360deg] transition-transform transition-colors duration-700 ease-in-out"
                 >
                   <i className="fa-brands fa-facebook-f" />
                 </a>
-                <a
-                  href="#"
+                <Link
+                  to="/coming-soon?feature=Official+Twitter+%2F+X+Updates&category=Social+Connect"
                   aria-label="Twitter"
                   // className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#35a5f1] text-white flex items-center justify-center text-[10px] sm:text-xs hover:opacity-80 transition-opacity"
                   // className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#35a5f1] text-white flex items-center justify-center text-[10px] sm:text-xs hover:opacity-80  hover:rotate-[360deg] transition-transform duration-700 ease-in-out"
                   className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#368ec9] hover:bg-[#094088] text-white flex items-center justify-center text-[10px] sm:text-xs hover:opacity-80 hover:rotate-[360deg] transition-transform transition-colors duration-700 ease-in-out"
                 >
                   <i className="fa-brands fa-twitter" />
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -364,14 +366,14 @@ export default function GovHeader() {
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Results</a></li>
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Photo Copy & Revaluation</a></li>
+                      <li><Link to="/ccic/results" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Results</Link></li>
+                      <li><Link to="/ccic/revaluation" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Photo Copy & Revaluation</Link></li>
                     </ul>
                   </div>
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>ISB ONLINE SKILLING PROGRAMMES</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Enrolment</a></li>
+                      <li><Link to="/skilling/student-enrolment" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Student Enrolment</Link></li>
                     </ul>
                   </div>
                 </div>
@@ -411,8 +413,8 @@ export default function GovHeader() {
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Exams Portal</a></li>
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliation Portal</a></li>
+                      <li><Link to="/ccic/exams-portal" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Exams Portal</Link></li>
+                      <li><Link to="/ccic/affiliation-portal" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliation Portal</Link></li>
                     </ul>
                   </div>
                 </div>
@@ -463,14 +465,14 @@ export default function GovHeader() {
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>STAFF</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Digital Evaluation</a></li>
+                      <li><Link to="/staff/digital-evaluation" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Digital Evaluation</Link></li>
                     </ul>
                   </div>
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>POLYCET</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
                       <li><Link to="/student/doubts" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">AI Doubt Solver Assistant</Link></li>
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Apply for Polycet</a></li>
+                      <li><Link to="/polycet/apply" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Apply for Polycet</Link></li>
                     </ul>
                   </div>
                 </div>
@@ -500,14 +502,14 @@ export default function GovHeader() {
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>TW & SH</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Typewriting & Shorthand Institutions</a></li>
+                      <li><Link to="/institutions/typewriting-shorthand" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">Typewriting & Shorthand Institutions</Link></li>
                     </ul>
                   </div>
                   <div>
                     <div className="bg-[#1C75BC] text-white font-bold px-3 py-1.5 uppercase text-[11px] mb-2 tracking-wide" style={{ fontFamily: "'Mulish', 'Muli', sans-serif" }}>CCIC</div>
                     <ul className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Portal</a></li>
-                      <li><a href="#" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliated Colleges</a></li>
+                      <li><Link to="/ccic/portal" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Portal</Link></li>
+                      <li><Link to="/ccic/affiliated-colleges" className="block py-2 px-1 hover:bg-slate-50 hover:text-[#24a2dc] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliated Colleges</Link></li>
                     </ul>
                   </div>
                 </div>
@@ -826,15 +828,15 @@ export default function GovHeader() {
                       CCIC
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Results</a>
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Photo Copy &amp; Revaluation</a>
+                      <Link to="/ccic/results" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Results</Link>
+                      <Link to="/ccic/revaluation" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Photo Copy &amp; Revaluation</Link>
                     </div>
 
                     <div className="bg-[#35a5f1] text-white font-bold uppercase text-[11px] px-4 py-1.5 tracking-wider mt-1">
                       ISB ONLINE SKILLING PROGRAMMES
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Student Enrolment</a>
+                      <Link to="/skilling/student-enrolment" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Student Enrolment</Link>
                     </div>
                   </div>
                 )}
@@ -883,8 +885,8 @@ export default function GovHeader() {
                       CCIC
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Exams Portal</a>
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliation Portal</a>
+                      <Link to="/ccic/exams-portal" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Exams Portal</Link>
+                      <Link to="/ccic/affiliation-portal" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliation Portal</Link>
                     </div>
                   </div>
                 )}
@@ -942,7 +944,7 @@ export default function GovHeader() {
                       STAFF
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Digital Evaluation</a>
+                      <Link to="/staff/digital-evaluation" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Digital Evaluation</Link>
                     </div>
 
                     <div className="bg-[#35a5f1] text-white font-bold uppercase text-[11px] px-4 py-1.5 tracking-wider mt-1">
@@ -950,7 +952,7 @@ export default function GovHeader() {
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
                       <Link to="/student/doubts" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">AI Doubt Solver Assistant</Link>
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Apply for Polycet</a>
+                      <Link to="/polycet/apply" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Apply for Polycet</Link>
                     </div>
                   </div>
                 )}
@@ -988,15 +990,15 @@ export default function GovHeader() {
                       TW &amp; SH
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Typewriting &amp; Shorthand Institutions</a>
+                      <Link to="/institutions/typewriting-shorthand" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">Typewriting &amp; Shorthand Institutions</Link>
                     </div>
 
                     <div className="bg-[#35a5f1] text-white font-bold uppercase text-[11px] px-4 py-1.5 tracking-wider mt-1">
                       CCIC
                     </div>
                     <div className="divide-y divide-dotted divide-[#cbd5e1]">
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Portal</a>
-                      <a href="#" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliated Colleges</a>
+                      <Link to="/ccic/portal" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Portal</Link>
+                      <Link to="/ccic/affiliated-colleges" onClick={() => setMobileMenuOpen(false)} className="block px-5 py-2 hover:bg-slate-50 hover:text-[#35a5f1] font-normal text-[13px] text-[#444444] transition-colors">CCIC Affiliated Colleges</Link>
                     </div>
                   </div>
                 )}

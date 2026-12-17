@@ -269,19 +269,17 @@ function StatsRibbon() {
     let isMounted = true;
 
     async function fetchCounts() {
-      const endpoints = [
-        SBTET_STUDENT_SERVICES_API_PROXIED,
-        SBTET_STUDENT_SERVICES_API_DIRECT,
+      const loaders = [
+        () => api.get("/sbtet/service-counts").then((res) => res.data),
+        () => fetch(SBTET_STUDENT_SERVICES_API_PROXIED, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
+        () => fetch(SBTET_STUDENT_SERVICES_API_DIRECT, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
       ];
 
-      for (const url of endpoints) {
+      for (const load of loaders) {
         try {
-          const res = await fetch(url, {
-            headers: { Accept: "application/json" },
-          });
-          if (!res.ok) continue;
+          const data = await load();
+          if (!data) continue;
 
-          const data = await res.json();
           const tableData =
             data?.Table?.[0] ??
             data?.Table1?.[0] ??
@@ -512,7 +510,7 @@ export default function HomePage() {
       .get("/sbtet/circulars")
       .then((res) => {
         if (!isMounted) return;
-        if (Array.isArray(res.data)) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           const sorted = [...res.data].sort(
             (a, b) =>
               new Date(b.timeStamp || b.NotificationDate || 0).getTime() -
@@ -524,6 +522,8 @@ export default function HomePage() {
             // storage full
           }
           setNotifications(sorted.slice(0, 5));
+        } else if (notifications.length === 0) {
+          setNotificationsError(true);
         }
       })
       .catch(() => {
@@ -690,7 +690,7 @@ export default function HomePage() {
                 alt="Notifications"
                 className="w-[18px] h-[18px] shrink-0 object-contain"
               />
-              <h2 className="text-[15px] font-normal text-[#2196f3] tracking-normal m-0 p-0">
+              <h2 className="text-[14px] font-normal text-[#2196f3] tracking-normal m-0 p-0">
                 Notifications
               </h2>
             </div>
@@ -753,7 +753,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setActiveLinkTab("quick")}
-                className={`flex-1 py-2 px-4 text-[13.5px] transition-colors cursor-pointer border-none text-center ${activeLinkTab === "quick"
+                className={`flex-1 py-2 px-4 text-[13.5px] transition-colors duration-500 ease-in-out cursor-pointer border-none text-center ${activeLinkTab === "quick"
                   ? "bg-[#2196f3] text-white font-semibold"
                   : "bg-[#e9ecef] text-[#475569] font-medium hover:bg-[#dee2e6]"
                   }`}
@@ -763,7 +763,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setActiveLinkTab("external")}
-                className={`flex-1 py-2 px-4 text-[13.5px] transition-colors cursor-pointer border-none text-center ${activeLinkTab === "external"
+                className={`flex-1 py-2 px-4 text-[13.5px] transition-colors duration-500 ease-in-out cursor-pointer border-none text-center ${activeLinkTab === "external"
                   ? "bg-[#2196f3] text-white font-semibold"
                   : "bg-[#e9ecef] text-[#475569] font-medium hover:bg-[#dee2e6]"
                   }`}
@@ -772,54 +772,94 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* Links List Content */}
+            {/* Links List Content with slow, smooth vertical slideUp / slideDown transition */}
             <div
-              className="p-4 flex-1 overflow-y-auto no-scrollbar"
+              className="px-4 flex-1 overflow-y-auto no-scrollbar"
               style={{ fontFamily: "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
             >
-              {activeLinkTab === "quick" ? (
-                <ul className="list-none m-0 p-0 space-y-3.5">
-                  {QUICK_LINKS.map((link) => (
-                    <li key={link.label}>
-                      {link.internal ? (
-                        <Link
-                          to={link.url}
-                          className="flex items-center text-[16px] text-[#337ab7] hover:text-[#23527c] no-underline group cursor-pointer"
-                        >
-                          <i className="fa fa-arrow-circle-right text-[#286090] group-hover:text-[#23527c] text-[18px] shrink-0 leading-none mr-2.5">&nbsp;</i>
+              {/* Quick Links Panel */}
+              <div
+                className={`grid transition-[grid-template-rows] duration-[800ms] ease-in-out motion-reduce:transition-none ${activeLinkTab === "quick" ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
+                style={{
+                  gridTemplateRows: activeLinkTab === "quick" ? "1fr" : "0fr",
+                }}
+                aria-hidden={activeLinkTab !== "quick"}
+              >
+                <div className="overflow-hidden min-h-0">
+                  <ul className="list-none m-0 py-4 space-y-3.5">
+                    {QUICK_LINKS.map((link) => {
+                      const linkClass =
+                        "flex items-center text-[16px] text-[#428BCA] hover:text-[#3071a9] no-underline group cursor-pointer transition-colors duration-200 active:!transform-none";
+                      const content = (
+                        <>
+                          <i
+                            aria-hidden="true"
+                            className="fa fa-arrow-circle-right text-[#428BCA] group-hover:text-[#3071a9] text-[18px] shrink-0 leading-none mr-2.5 transition-colors duration-200"
+                          />
                           <span className="group-hover:underline leading-normal">{link.label}</span>
-                        </Link>
-                      ) : (
+                        </>
+                      );
+
+                      return (
+                        <li key={link.label}>
+                          {link.internal ? (
+                            <Link
+                              to={link.url}
+                              tabIndex={activeLinkTab === "quick" ? 0 : -1}
+                              className={linkClass}
+                            >
+                              {content}
+                            </Link>
+                          ) : (
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              tabIndex={activeLinkTab === "quick" ? 0 : -1}
+                              className={linkClass}
+                            >
+                              {content}
+                            </a>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+
+              {/* External Links Panel */}
+              <div
+                className={`grid transition-[grid-template-rows] duration-[800ms] ease-in-out motion-reduce:transition-none ${activeLinkTab === "external" ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
+                style={{
+                  gridTemplateRows: activeLinkTab === "external" ? "1fr" : "0fr",
+                }}
+                aria-hidden={activeLinkTab !== "external"}
+              >
+                <div className="overflow-hidden min-h-0">
+                  <ul className="list-none m-0 py-4 space-y-3.5">
+                    {EXTERNAL_LINKS.map((link) => (
+                      <li key={link.label}>
                         <a
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center text-[16px] text-[#337ab7] hover:text-[#23527c] no-underline group cursor-pointer"
+                          tabIndex={activeLinkTab === "external" ? 0 : -1}
+                          className="flex items-center text-[15px] text-[#428BCA] hover:text-[#3071a9] no-underline group cursor-pointer transition-colors duration-200 active:!transform-none"
                         >
-                          <i className="fa fa-arrow-circle-right text-[#286090] group-hover:text-[#23527c] text-[18px] shrink-0 leading-none mr-2.5">&nbsp;</i>
+                          <i
+                            aria-hidden="true"
+                            className="fa fa-arrow-circle-right text-[#428BCA] group-hover:text-[#3071a9] text-[18px] shrink-0 leading-none mr-2.5 transition-colors duration-200"
+                          />
                           <span className="group-hover:underline leading-normal">{link.label}</span>
                         </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <ul className="list-none m-0 p-0 space-y-3.5">
-                  {EXTERNAL_LINKS.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center text-[15px] text-[#337ab7] hover:text-[#23527c] no-underline group cursor-pointer"
-                      >
-                        <i className="fa fa-arrow-circle-right text-[#286090] group-hover:text-[#23527c] text-[18px] shrink-0 leading-none mr-2.5">&nbsp;</i>
-                        <span className="group-hover:underline leading-snug">{link.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 

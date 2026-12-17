@@ -57,6 +57,7 @@ const TendersPage = lazyWithRetry(() => import("./pages/TendersPage"));
 const EcetPapersPage = lazyWithRetry(() => import("./pages/ecet/EcetPapersPage"));
 const FeedbackPage = lazyWithRetry(() => import("./pages/FeedbackPage"));
 const PolyConnectFeaturesPage = lazyWithRetry(() => import("./pages/PolyConnectFeaturesPage"));
+const FeatureComingSoonPage = lazyWithRetry(() => import("./pages/FeatureComingSoonPage"));
 // Student Pages (Lazy Loaded)
 const StudentDashboardPage = lazyWithRetry(() => import("./pages/student/StudentDashboardPage"));
 const AttendancePage = lazyWithRetry(() => import("./pages/student/AttendancePage"));
@@ -164,6 +165,23 @@ function AppRoutes() {
             <Route path="/Disclaimer" element={<DisclaimerPage />} />
             <Route path="/hierarchy" element={<HierarchyPage />} />
             <Route path="/Hierarchy" element={<HierarchyPage />} />
+
+            {/* Upcoming / In-Development Feature Routes */}
+            <Route path="/coming-soon" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/results" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/revaluation" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/exams-portal" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/affiliation-portal" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/portal" element={<FeatureComingSoonPage />} />
+            <Route path="/ccic/affiliated-colleges" element={<FeatureComingSoonPage />} />
+            <Route path="/skilling/student-enrolment" element={<FeatureComingSoonPage />} />
+            <Route path="/staff/digital-evaluation" element={<FeatureComingSoonPage />} />
+            <Route path="/polycet/apply" element={<FeatureComingSoonPage />} />
+            <Route path="/institutions/typewriting-shorthand" element={<FeatureComingSoonPage />} />
+            <Route path="/rti/apio-pio-ciet" element={<FeatureComingSoonPage />} />
+            <Route path="/events" element={<FeatureComingSoonPage />} />
+            <Route path="/faqs" element={<FeatureComingSoonPage />} />
+            <Route path="/sample-page" element={<FeatureComingSoonPage />} />
 
             {/* Student Protected Routes */}
             <Route
@@ -307,8 +325,8 @@ function AppRoutes() {
               }
             />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Fallback for any unbuilt route */}
+            <Route path="*" element={<FeatureComingSoonPage />} />
           </Route>
 
           {/* Standalone Split-Screen Forgot Password Page */}
