@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import api from "../api/client";
 
 const SBTET_VISITOR_API_PROXIED = "/sbtet-api/PreExamination/GetWebSiteVisiterCount";
-const SBTET_VISITOR_API_DIRECT = "https://www.sbtet.telangana.gov.in/api/api/PreExamination/GetWebSiteVisiterCount";
 
 export default function GovFooter() {
   const [visitorCount, setVisitorCount] = useState(() => {
@@ -22,9 +21,13 @@ export default function GovFooter() {
 
     async function fetchVisitorCount() {
       const loaders = [
+        () =>
+          fetch(SBTET_VISITOR_API_PROXIED, {
+            cache: "no-store",
+            referrerPolicy: "no-referrer",
+            headers: { Accept: "application/json" },
+          }).then((r) => (r.ok ? r.json() : null)),
         () => api.get("/sbtet/visitor-count").then((res) => res.data),
-        () => fetch(SBTET_VISITOR_API_PROXIED, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
-        () => fetch(SBTET_VISITOR_API_DIRECT, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
       ];
 
       for (const load of loaders) {

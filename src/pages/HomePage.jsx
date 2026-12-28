@@ -208,7 +208,6 @@ export function CcicIcon({ className = "w-14 h-14 text-white shrink-0" }) {
 
 // --- Stats Items matching Images 3 & 4 (Dynamic from SBTET API) ---
 const SBTET_STUDENT_SERVICES_API_PROXIED = "/sbtet-api/PreExamination/GetStudentServicesCounts";
-const SBTET_STUDENT_SERVICES_API_DIRECT = "https://www.sbtet.telangana.gov.in/api/api/PreExamination/GetStudentServicesCounts";
 
 const DEFAULT_SERVICES_COUNTS = {
   DDCCount: 31,
@@ -271,9 +270,13 @@ function StatsRibbon() {
 
     async function fetchCounts() {
       const loaders = [
+        () =>
+          fetch(SBTET_STUDENT_SERVICES_API_PROXIED, {
+            cache: "no-store",
+            referrerPolicy: "no-referrer",
+            headers: { Accept: "application/json" },
+          }).then((r) => (r.ok ? r.json() : null)),
         () => api.get("/sbtet/service-counts").then((res) => res.data),
-        () => fetch(SBTET_STUDENT_SERVICES_API_PROXIED, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
-        () => fetch(SBTET_STUDENT_SERVICES_API_DIRECT, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)),
       ];
 
       for (const load of loaders) {

@@ -50,10 +50,13 @@ async function fetchSbtetStudentRecord(pin) {
     return studentPinCache.get(cleanPin);
   }
 
-  // Concurrent racing: Vite Proxy, Backend Controller Proxy, and Direct URL
+  // Concurrent racing: Vite/Vercel proxy and Backend Controller Proxy
   const fetchPromises = [
-    // Route 1: Vite proxy (/sbtet-api -> https://www.sbtet.telangana.gov.in/api/api)
-    fetch(`/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}`)
+    // Route 1: Vite/Vercel proxy (/sbtet-api -> https://www.sbtet.telangana.gov.in/api/api)
+    fetch(`/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}`, {
+      referrerPolicy: "no-referrer",
+      headers: { Accept: "application/json" },
+    })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Vite proxy failed"))))
       .then((data) => parseSbtetRow(data))
       .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in row")))),
@@ -63,12 +66,6 @@ async function fetchSbtetStudentRecord(pin) {
       .get(`/sbtet/student-details`, { params: { pin: cleanPin } })
       .then((res) => parseSbtetRow(res.data))
       .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in backend")))),
-
-    // Route 3: Direct SBTET URL
-    fetch(`https://www.sbtet.telangana.gov.in/api/api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Direct fetch failed"))))
-      .then((data) => parseSbtetRow(data))
-      .then((row) => (row && (row.Name || row.name) ? row : Promise.reject(new Error("No Name in direct")))),
   ];
 
   try {

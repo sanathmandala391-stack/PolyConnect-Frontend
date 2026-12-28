@@ -134,6 +134,7 @@ async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
   try {
     const res = await fetch(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, {
       cache: "no-store",
+      referrerPolicy: "no-referrer",
       headers: { Accept: "application/json" },
       signal: controller ? controller.signal : undefined,
     });
@@ -152,7 +153,7 @@ async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
 }
 
 async function fetchCircularsFromBackend() {
-  const res = await api.get("/sbtet/circulars", { timeout: 15000 });
+  const res = await api.get("/sbtet/circulars", { timeout: 45000 });
   const list = sortCircularsNewestFirst(parseSbtetCircularsPayload(res.data));
   if (list.length === 0) {
     throw new Error("Backend returned empty circulars list");
