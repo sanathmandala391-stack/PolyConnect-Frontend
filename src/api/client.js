@@ -1,4 +1,9 @@
 import axios from "axios";
+import {
+  parseSbtetCircularsPayload,
+  pickFresherCirculars,
+  sortCircularsNewestFirst,
+} from "../utils/notificationUtils";
 
 // PolyConnect's own backend only. This app never calls SBTET's site directly —
 // every SBTET-derived value (results, attendance, circulars) comes through /api/sbtet/* and
@@ -121,7 +126,82 @@ export const getCollegeSummary = async () => {
   return res.data; // [{typeName, collegeCount, totalIntake}, ..., {typeName: "Total", ...}]
 };
 
+const CIRCULARS_CACHE_KEY = "pc_cache_circulars";
 
+async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: controller ? controller.signal : undefined,
+    });
+    if (!res.ok) {
+      throw new Error(`SBTET proxy returned HTTP ${res.status}`);
+    }
+    const rawText = await res.text();
+    const list = sortCircularsNewestFirst(parseSbtetCircularsPayload(rawText));
+    if (list.length === 0) {
+      throw new Error("SBTET proxy returned empty circulars payload");
+    }
+    return list;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
+async function fetchCircularsFromBackend() {
+  const res = await api.get("/sbtet/circulars", { timeout: 15000 });
+  const list = sortCircularsNewestFirst(parseSbtetCircularsPayload(res.data));
+  if (list.length === 0) {
+    throw new Error("Backend returned empty circulars list");
+  }
+  return list;
+}
+
+/**
+ * Queries both the PolyConnect backend snapshot service and the same-origin
+ * /sbtet-api proxy (Vercel Edge / Vite proxy) in parallel, keeping whichever
+ * feed has newer circulars so live SBTET updates surface immediately while
+ * preserved DB snapshots continue working during SBTET outages.
+ */
+export const fetchSbtetCirculars = async ({ onUpdate } = {}) => {
+  let best = [];
+  let firstError = null;
+
+  const acceptCandidate = (candidate) => {
+    const chosen = pickFresherCirculars(best, candidate);
+    if (chosen !== best) {
+      best = chosen;
+      try {
+        localStorage.setItem(CIRCULARS_CACHE_KEY, JSON.stringify(best));
+      } catch {
+        // Ignore storage quota errors
+      }
+      if (typeof onUpdate === "function") {
+        onUpdate(best);
+      }
+    }
+  };
+
+  await Promise.allSettled([
+    fetchCircularsViaSbtetProxy()
+      .then(acceptCandidate)
+      .catch((err) => {
+        if (!firstError) firstError = err;
+      }),
+    fetchCircularsFromBackend()
+      .then(acceptCandidate)
+      .catch((err) => {
+        if (!firstError) firstError = err;
+      }),
+  ]);
+
+  if (best.length > 0) {
+    return best;
+  }
+  throw firstError || new Error("SBTET circulars service is temporarily unavailable.");
+};
 
 export default api;

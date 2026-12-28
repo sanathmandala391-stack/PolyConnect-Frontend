@@ -98,3 +98,77 @@ export function isRecentNotification(itemOrDate, maxDays = 6) {
   const diffDays = Math.floor((nowMidnight - pubMidnight) / (24 * 60 * 60 * 1000));
   return diffDays >= -1 && diffDays <= maxDays;
 }
+
+export function normalizeCircularItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const rawTitle = item.Title ?? item.title ?? item.Notification ?? "";
+  const title = typeof rawTitle === "string" ? rawTitle.trim() : String(rawTitle || "").trim();
+  const rawUrl = item.Url ?? item.url ?? item.link ?? "";
+  const url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  return {
+    ...item,
+    Title: title,
+    Url: url,
+  };
+}
+
+export function parseSbtetCircularsPayload(raw) {
+  if (!raw) return [];
+  let parsed = raw;
+  for (let pass = 0; pass < 2 && typeof parsed === "string"; pass++) {
+    const trimmed = parsed.trim();
+    if (!trimmed || trimmed.startsWith("<")) return [];
+    parsed = JSON.parse(trimmed);
+  }
+  const rows = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed?.Table)
+      ? parsed.Table
+      : [];
+  return rows
+    .map(normalizeCircularItem)
+    .filter((item) => item && item.Title.length > 0);
+}
+
+export function sortCircularsNewestFirst(items) {
+  if (!Array.isArray(items)) return [];
+  return [...items].sort((a, b) => {
+    const dateA = getNotificationPublishDate(a)?.getTime() || 0;
+    const dateB = getNotificationPublishDate(b)?.getTime() || 0;
+    if (dateB !== dateA) return dateB - dateA;
+    return (Number(b?.ID || b?.id || 0) || 0) - (Number(a?.ID || a?.id || 0) || 0);
+  });
+}
+
+function getCircularFreshnessSignature(items) {
+  let maxDateMs = 0;
+  let maxId = 0;
+  for (const item of items) {
+    const d = getNotificationPublishDate(item)?.getTime() || 0;
+    if (d > maxDateMs) maxDateMs = d;
+    const id = Number(item?.ID || item?.id || 0) || 0;
+    if (id > maxId) maxId = id;
+  }
+  return { maxDateMs, maxId, count: items.length };
+}
+
+export function pickFresherCirculars(currentList, candidateList) {
+  const current = Array.isArray(currentList) ? currentList : [];
+  const candidate = Array.isArray(candidateList) ? candidateList : [];
+  if (candidate.length === 0) return current;
+  if (current.length === 0) return candidate;
+
+  const curSig = getCircularFreshnessSignature(current);
+  const candSig = getCircularFreshnessSignature(candidate);
+
+  if (candSig.maxDateMs > curSig.maxDateMs) return candidate;
+  if (candSig.maxDateMs === curSig.maxDateMs && candSig.maxId > curSig.maxId) return candidate;
+  if (
+    candSig.maxDateMs === curSig.maxDateMs &&
+    candSig.maxId === curSig.maxId &&
+    candSig.count > curSig.count
+  ) {
+    return candidate;
+  }
+  return current;
+}

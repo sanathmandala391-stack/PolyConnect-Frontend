@@ -1,20 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { parseNotificationDate } from "../utils/notificationUtils";
 
 const DEFAULT_PAUSE_MS = 2200;
 const DEFAULT_SLIDE_MS = 1200;
 
 function formatNotificationDate(item) {
-  if (item?.NotificationDate) {
-    const parsed = new Date(item.NotificationDate);
-    if (!Number.isNaN(parsed.getTime())) {
-      return parsed
-        .toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        })
-        .replace(/\//g, "-");
-    }
+  const rawDate = item?.NotificationDate || item?.date || item?.timeStamp;
+  const parsed = parseNotificationDate(rawDate);
+  if (parsed && !Number.isNaN(parsed.getTime())) {
+    return parsed
+      .toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+      .replace(/\//g, "-");
   }
   return item?.date || "";
 }

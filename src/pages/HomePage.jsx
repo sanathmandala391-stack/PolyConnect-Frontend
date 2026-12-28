@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, ChevronRight, X, Clock, GraduationCap, CheckCircle } from "lucide-react";
-import api from "../api/client";
+import api, { fetchSbtetCirculars } from "../api/client";
 import WhatsNew from "../WhatsNew";
 import NotificationTicker from "../components/NotificationTicker";
+import { isRecentNotification, sortCircularsNewestFirst } from "../utils/notificationUtils";
 import notificationIcon from "../images/ic.png";
 import notificationRowIcon from "../images/row.png";
 import sbLogo from "../images/sb.png";
@@ -375,99 +376,6 @@ const EXTERNAL_LINKS = [
   { label: "https://www.aicte-india.org/", url: "https://www.aicte-india.org/", internal: false },
 ];
 
-function parseNotificationDate(val) {
-  if (!val) return null;
-  if (typeof val === "number") return new Date(val);
-  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
-  const str = String(val).trim();
-  if (!str) return null;
-
-  const aspMatch = str.match(/\/Date\((\d+)\)\//);
-  if (aspMatch) {
-    const d = new Date(parseInt(aspMatch[1], 10));
-    return isNaN(d.getTime()) ? null : d;
-  }
-
-  // Handle DD-MM-YYYY or DD/MM/YYYY
-  const ddmmyyyy = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(.*)$/);
-  if (ddmmyyyy) {
-    const p1 = parseInt(ddmmyyyy[1], 10);
-    const p2 = parseInt(ddmmyyyy[2], 10);
-    const year = parseInt(ddmmyyyy[3], 10);
-
-    // Standard DD-MM-YYYY
-    const d1 = new Date(year, p2 - 1, p1);
-    const now = new Date();
-    // If d1 is far in the future (> now + 1 day) and p1 <= 12, check if MM-DD-YYYY resolves an inverted date
-    if (d1.getTime() > now.getTime() + 86400000 && p1 <= 12) {
-      const d2 = new Date(year, p1 - 1, p2);
-      if (!isNaN(d2.getTime()) && d2.getTime() <= now.getTime() + 86400000) {
-        return d2;
-      }
-    }
-    if (!isNaN(d1.getTime())) return d1;
-  }
-
-  const d = new Date(str);
-  if (!isNaN(d.getTime())) {
-    const now = new Date();
-    // If date string is far in the future (> now + 1 day), check if day and month were swapped (e.g. 2026-12-10 for Oct 12)
-    if (d.getTime() > now.getTime() + 86400000) {
-      const day = d.getDate();
-      const month = d.getMonth();
-      const year = d.getFullYear();
-      if (day <= 12) {
-        const swapped = new Date(year, day - 1, month + 1);
-        if (!isNaN(swapped.getTime()) && swapped.getTime() <= now.getTime() + 86400000) {
-          return swapped;
-        }
-      }
-    }
-    return d;
-  }
-  return null;
-}
-
-function getNotificationPublishDate(itemOrDate) {
-  if (!itemOrDate) return null;
-  if (itemOrDate instanceof Date || typeof itemOrDate === "number" || typeof itemOrDate === "string") {
-    return parseNotificationDate(itemOrDate);
-  }
-
-  // timeStamp is the authoritative arrival/publication timestamp recorded by the system
-  const ts = parseNotificationDate(itemOrDate.timeStamp || itemOrDate.timestamp);
-  const nd = parseNotificationDate(
-    itemOrDate.NotificationDate || itemOrDate.date || itemOrDate.createdAt || itemOrDate.created_at
-  );
-
-  const now = new Date();
-  if (ts && !isNaN(ts.getTime()) && ts.getTime() <= now.getTime() + 86400000) {
-    return ts;
-  }
-
-  if (nd && !isNaN(nd.getTime())) {
-    return nd;
-  }
-
-  return ts || null;
-}
-
-/**
- * Checks if a notification was published within the last 5 to 6 calendar days.
- * E.g., if published on 10th Oct, shows through 16th Oct.
- */
-function isRecentNotification(itemOrDate, maxDays = 6) {
-  const pubDate = getNotificationPublishDate(itemOrDate);
-  if (!pubDate || isNaN(pubDate.getTime())) return false;
-
-  const now = new Date();
-  const pubMidnight = new Date(pubDate.getFullYear(), pubDate.getMonth(), pubDate.getDate()).getTime();
-  const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-  const diffDays = Math.floor((nowMidnight - pubMidnight) / (24 * 60 * 60 * 1000));
-  return diffDays >= -1 && diffDays <= maxDays;
-}
-
 export default function HomePage() {
   const [notifications, setNotifications] = useState(() => {
     try {
@@ -475,7 +383,7 @@ export default function HomePage() {
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.slice(0, 5);
+          return sortCircularsNewestFirst(parsed).slice(0, 5);
         }
       }
     } catch {
@@ -483,14 +391,7 @@ export default function HomePage() {
     }
     return [];
   });
-  const [loadingNotifications, setLoadingNotifications] = useState(() => {
-    try {
-      const cached = localStorage.getItem("pc_cache_circulars");
-      return !cached;
-    } catch {
-      return true;
-    }
-  });
+  const [loadingNotifications, setLoadingNotifications] = useState(() => notifications.length === 0);
   const [notificationsError, setNotificationsError] = useState(false);
 
   // Link box active tab
@@ -506,28 +407,27 @@ export default function HomePage() {
 
   useEffect(() => {
     let isMounted = true;
-    api
-      .get("/sbtet/circulars")
-      .then((res) => {
+    fetchSbtetCirculars({
+      onUpdate: (sorted) => {
+        if (!isMounted || !Array.isArray(sorted) || sorted.length === 0) return;
+        setNotifications(sorted.slice(0, 5));
+        setNotificationsError(false);
+        setLoadingNotifications(false);
+      },
+    })
+      .then((sorted) => {
         if (!isMounted) return;
-        if (Array.isArray(res.data) && res.data.length > 0) {
-          const sorted = [...res.data].sort(
-            (a, b) =>
-              new Date(b.timeStamp || b.NotificationDate || 0).getTime() -
-              new Date(a.timeStamp || a.NotificationDate || 0).getTime()
-          );
-          try {
-            localStorage.setItem("pc_cache_circulars", JSON.stringify(sorted));
-          } catch {
-            // storage full
-          }
+        if (Array.isArray(sorted) && sorted.length > 0) {
           setNotifications(sorted.slice(0, 5));
-        } else if (notifications.length === 0) {
-          setNotificationsError(true);
+          setNotificationsError(false);
         }
       })
       .catch(() => {
-        if (isMounted && notifications.length === 0) setNotificationsError(true);
+        if (!isMounted) return;
+        setNotifications((prev) => {
+          if (prev.length === 0) setNotificationsError(true);
+          return prev;
+        });
       })
       .finally(() => {
         if (isMounted) setLoadingNotifications(false);

@@ -1,22 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import api, { apiErrorMessage } from "../api/client";
+import { apiErrorMessage, fetchSbtetCirculars } from "../api/client";
 import GovLoader from "../components/GovLoader";
 import newGif from "../images/new.gif";
-import { isRecentNotification } from "../utils/notificationUtils";
+import {
+  getNotificationPublishDate,
+  isRecentNotification,
+  parseNotificationDate,
+  sortCircularsNewestFirst,
+} from "../utils/notificationUtils";
 
 function formatNotificationDate(dateStr) {
   if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = d.getFullYear();
-    return `${day}-${month}-${year}`;
-  } catch {
-    return dateStr;
-  }
+  const d = parseNotificationDate(dateStr);
+  if (!d || isNaN(d.getTime())) return dateStr;
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
 }
 
 export default function CircularsPage() {
@@ -25,7 +26,7 @@ export default function CircularsPage() {
       const cached = localStorage.getItem("pc_cache_circulars");
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return sortCircularsNewestFirst(parsed);
       }
     } catch {
       // ignore
@@ -44,35 +45,35 @@ export default function CircularsPage() {
 
   useEffect(() => {
     let isMounted = true;
-    api
-      .get("/sbtet/circulars")
-      .then((res) => {
+    fetchSbtetCirculars({
+      onUpdate: (sorted) => {
+        if (!isMounted || !Array.isArray(sorted) || sorted.length === 0) return;
+        setError("");
+        setCirculars(sorted);
+      },
+    })
+      .then((sorted) => {
         if (!isMounted) return;
-        if (Array.isArray(res.data) && res.data.length > 0) {
-          const sorted = [...res.data].sort(
-            (a, b) =>
-              new Date(b.timeStamp || b.NotificationDate || 0) -
-              new Date(a.timeStamp || a.NotificationDate || 0)
-          );
-          try {
-            localStorage.setItem("pc_cache_circulars", JSON.stringify(sorted));
-          } catch {
-            // Storage quota
-          }
+        if (Array.isArray(sorted) && sorted.length > 0) {
+          setError("");
           setCirculars(sorted);
         } else {
           setCirculars((prev) => prev || []);
         }
       })
       .catch((err) => {
-        if (isMounted && !circulars) {
-          setError(
-            apiErrorMessage(
-              err,
-              "SBTET circulars service is temporarily unavailable."
-            )
-          );
-        }
+        if (!isMounted) return;
+        setCirculars((prev) => {
+          if (!prev || prev.length === 0) {
+            setError(
+              apiErrorMessage(
+                err,
+                "SBTET circulars service is temporarily unavailable."
+              )
+            );
+          }
+          return prev;
+        });
       });
     return () => {
       isMounted = false;
@@ -166,9 +167,13 @@ export default function CircularsPage() {
           : valB.localeCompare(valA);
       }
       // Default: date sorting
-      const dateA = new Date(a.timeStamp || a.NotificationDate || 0).getTime();
-      const dateB = new Date(b.timeStamp || b.NotificationDate || 0).getTime();
-      return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+      const dateA = getNotificationPublishDate(a)?.getTime() || 0;
+      const dateB = getNotificationPublishDate(b)?.getTime() || 0;
+      if (dateB !== dateA) {
+        return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+      }
+      const idDiff = (Number(b.ID || b.id || 0) || 0) - (Number(a.ID || a.id || 0) || 0);
+      return sortOrder === "asc" ? -idDiff : idDiff;
     });
   }, [circulars, typeFilter, search, sortField, sortOrder]);
 

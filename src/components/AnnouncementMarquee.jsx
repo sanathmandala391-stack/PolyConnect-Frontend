@@ -99,7 +99,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/client";
+import { fetchSbtetCirculars } from "../api/client";
+import { parseNotificationDate } from "../utils/notificationUtils";
 
 export default function AnnouncementMarquee() {
   const [items, setItems] = useState([]);
@@ -107,19 +108,18 @@ export default function AnnouncementMarquee() {
 
   useEffect(() => {
     let isMounted = true;
-    api
-      .get("/sbtet/circulars")
-      .then((res) => {
-        if (!isMounted) return;
-        if (Array.isArray(res.data)) {
-          const sorted = [...res.data]
-            .sort(
-              (a, b) =>
-                new Date(b.timeStamp || b.NotificationDate || 0) -
-                new Date(a.timeStamp || a.NotificationDate || 0)
-            )
-            .slice(0, 10);
-          setItems(sorted);
+    fetchSbtetCirculars({
+      onUpdate: (sorted) => {
+        if (isMounted && Array.isArray(sorted)) {
+          setItems(sorted.slice(0, 10));
+          setFailed(false);
+        }
+      },
+    })
+      .then((sorted) => {
+        if (isMounted && Array.isArray(sorted)) {
+          setItems(sorted.slice(0, 10));
+          setFailed(false);
         }
       })
       .catch(() => {
@@ -159,7 +159,7 @@ export default function AnnouncementMarquee() {
 
           {c.NotificationDate && (
             <span className="text-[11px] text-gov-slate font-mono bg-white px-1.5 py-0.5 rounded border border-gov-border">
-              {new Date(c.NotificationDate).toLocaleDateString("en-IN", {
+              {(parseNotificationDate(c.NotificationDate) || new Date(c.NotificationDate)).toLocaleDateString("en-IN", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
