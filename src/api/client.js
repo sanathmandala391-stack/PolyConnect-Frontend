@@ -128,11 +128,11 @@ export const getCollegeSummary = async () => {
 
 const CIRCULARS_CACHE_KEY = "pc_cache_circulars";
 
-async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
+async function fetchCircularsViaUrl(url, timeoutMs) {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const res = await fetch(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, {
+    const res = await fetch(url, {
       cache: "no-store",
       referrerPolicy: "no-referrer",
       headers: { Accept: "application/json" },
@@ -151,6 +151,94 @@ async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
     if (timer) clearTimeout(timer);
   }
 }
+
+async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
+  try {
+    return await fetchCircularsViaUrl(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
+  } catch {
+    return fetchCircularsViaUrl(`/api/sbtet-relay/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
+  }
+}
+
+function parseSbtetObjectPayload(rawText) {
+  if (!rawText || typeof rawText !== "string") return null;
+  const trimmed = rawText.trim();
+  if (!trimmed || trimmed.startsWith("<")) return null;
+  let parsed = JSON.parse(trimmed);
+  if (typeof parsed === "string") {
+    parsed = JSON.parse(parsed);
+  }
+  return parsed && typeof parsed === "object" ? parsed : null;
+}
+
+export const fetchSbtetAttendanceLive = async (pin, timeoutMs = 12000) => {
+  const cleanPin = String(pin || "").trim();
+  if (!cleanPin) return null;
+
+  const urls = [
+    `/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}&_t=${Date.now()}`,
+    `/api/sbtet-relay/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}&_t=${Date.now()}`,
+  ];
+
+  for (const url of urls) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        headers: { Accept: "application/json" },
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) continue;
+      const parsed = parseSbtetObjectPayload(await res.text());
+      if (parsed && Array.isArray(parsed.Table) && parsed.Table.length > 0) {
+        return parsed;
+      }
+    } catch {
+      // try next relay route
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  return null;
+};
+
+function parseAttendanceSummaryTimestamp(source) {
+  if (!source) return 0;
+  if (Array.isArray(source.Table) && source.Table[0]?.UpdatedDate) {
+    return Date.parse(source.Table[0].UpdatedDate) || 0;
+  }
+  if (source.rawSummaryJson) {
+    try {
+      const parsed = typeof source.rawSummaryJson === "string"
+        ? JSON.parse(source.rawSummaryJson)
+        : source.rawSummaryJson;
+      if (parsed?.UpdatedDate) {
+        return Date.parse(parsed.UpdatedDate) || 0;
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+  return source.lastSyncedAt ? Date.parse(source.lastSyncedAt) || 0 : 0;
+}
+
+export const pickFresherAttendanceReport = (directData, backendLive, backendFallback = null) => {
+  const hasDirectRow = Array.isArray(directData?.Table) && directData.Table.length > 0;
+  if (!hasDirectRow) {
+    return backendLive || directData || null;
+  }
+  if (!backendLive) {
+    return directData;
+  }
+  const directTs = parseAttendanceSummaryTimestamp(directData);
+  const backendTs = Math.max(
+    parseAttendanceSummaryTimestamp(backendLive),
+    parseAttendanceSummaryTimestamp(backendFallback)
+  );
+  return directTs >= backendTs ? directData : backendLive;
+};
 
 async function fetchCircularsFromBackend() {
   const res = await api.get("/sbtet/circulars", { timeout: 45000 });

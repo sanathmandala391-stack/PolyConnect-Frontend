@@ -1,11 +1,16 @@
 {
+  "regions": ["bom1"],
   "rewrites": [
+    {
+      "source": "/api/sbtet-relay/:path*",
+      "destination": "/api/sbtet-relay?path=:path*"
+    },
     {
       "source": "/sbtet-api/:path*",
       "destination": "https://www.sbtet.telangana.gov.in/api/api/:path*"
     },
     {
-      "source": "/((?!assets/|sbtet-api/|.*\\.(?:js|mjs|css|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|eot|map|json|webmanifest|txt|xml|html)$).*)",
+      "source": "/((?!api/|assets/|sbtet-api/|.*\\.(?:js|mjs|css|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|eot|map|json|webmanifest|txt|xml|html)$).*)",
       "destination": "/index.html"
     }
   ],

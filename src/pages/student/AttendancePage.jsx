@@ -8,7 +8,11 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import api, { apiErrorMessage } from "../../api/client";
+import api, {
+  apiErrorMessage,
+  fetchSbtetAttendanceLive,
+  pickFresherAttendanceReport,
+} from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import GovLoader from "../../components/GovLoader";
 import sbtetHeader from "../../images/sb.png";
@@ -110,21 +114,30 @@ export default function AttendancePage() {
 
   useEffect(() => {
     let isMounted = true;
+    const studentPin = user?.pin || user?.username;
+
     async function load() {
       try {
-        // Fetch live biometric attendance automatically on enter
-        const [liveRes, attRes] = await Promise.allSettled([
+        // Fetch live biometric attendance via both backend and Mumbai SBTET relay concurrently
+        const [directRes, liveRes, attRes] = await Promise.allSettled([
+          fetchSbtetAttendanceLive(studentPin),
           api.get("/student/attendance/live"),
           api.get("/student/attendance"),
         ]);
 
         if (!isMounted) return;
 
-        if (liveRes.status === "fulfilled" && liveRes.value?.data) {
-          setLiveReport(liveRes.value.data);
+        const directData = directRes.status === "fulfilled" ? directRes.value : null;
+        const backendLive = liveRes.status === "fulfilled" ? liveRes.value?.data : null;
+        const backendAtt = attRes.status === "fulfilled" ? attRes.value?.data : null;
+
+        if (backendAtt) {
+          setAttendance(backendAtt);
         }
-        if (attRes.status === "fulfilled" && attRes.value?.data) {
-          setAttendance(attRes.value.data);
+
+        const chosenLive = pickFresherAttendanceReport(directData, backendLive, backendAtt);
+        if (chosenLive) {
+          setLiveReport(chosenLive);
         }
       } catch (err) {
         if (isMounted) {
@@ -147,19 +160,32 @@ export default function AttendancePage() {
       isMounted = false;
       clearInterval(intervalId);
     };
-  }, []);
+  }, [user?.pin, user?.username]);
 
   async function handleSync() {
     setSyncing(true);
     setError("");
+    const studentPin = user?.pin || user?.username;
     try {
-      const liveRes = await api.get("/student/attendance/live");
-      if (liveRes?.data) {
-        setLiveReport(liveRes.data);
+      const [directRes, liveRes, sumRes] = await Promise.allSettled([
+        fetchSbtetAttendanceLive(studentPin),
+        api.get("/student/attendance/live"),
+        api.get("/student/attendance"),
+      ]);
+
+      const directData = directRes.status === "fulfilled" ? directRes.value : null;
+      const backendLive = liveRes.status === "fulfilled" ? liveRes.value?.data : null;
+      const backendSum = sumRes.status === "fulfilled" ? sumRes.value?.data : null;
+
+      if (backendSum) {
+        setAttendance(backendSum);
       }
-      const sumRes = await api.get("/student/attendance");
-      if (sumRes?.data) {
-        setAttendance(sumRes.data);
+
+      const chosenLive = pickFresherAttendanceReport(directData, backendLive, backendSum);
+      if (chosenLive) {
+        setLiveReport(chosenLive);
+      } else if (!backendSum && liveRes.status === "rejected") {
+        throw liveRes.reason;
       }
     } catch (err) {
       setError(

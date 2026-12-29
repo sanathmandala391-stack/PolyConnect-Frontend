@@ -1,7 +1,11 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { PieChart, Pie, Cell, Tooltip } from "recharts";
-import api, { apiErrorMessage } from "../../api/client";
+import api, {
+  apiErrorMessage,
+  fetchSbtetAttendanceLive,
+  pickFresherAttendanceReport,
+} from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import GovLoader from "../../components/GovLoader";
 
@@ -98,16 +102,26 @@ export default function StudentDashboardPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [dashRes, liveRes, sumRes, dipRes, cmpRes] = await Promise.allSettled([
+      const studentPin = user?.pin || user?.username;
+      const [dashRes, directRes, liveRes, sumRes, dipRes, cmpRes] = await Promise.allSettled([
         api.get("/student/dashboard"),
+        fetchSbtetAttendanceLive(studentPin),
         api.get("/student/attendance/live"),
         api.get("/student/attendance"),
         api.get("/student/progress-tracker/diploma"),
         api.get("/student/complaints"),
       ]);
 
-      if (liveRes.status === "fulfilled" && liveRes.value?.data) setLiveReport(liveRes.value.data);
-      if (sumRes.status === "fulfilled" && sumRes.value?.data) setSumReport(sumRes.value.data);
+      const directData = directRes.status === "fulfilled" ? directRes.value : null;
+      const backendLive = liveRes.status === "fulfilled" ? liveRes.value?.data : null;
+      const backendSum = sumRes.status === "fulfilled" ? sumRes.value?.data : null;
+
+      if (backendSum) setSumReport(backendSum);
+
+      const chosenLive = pickFresherAttendanceReport(directData, backendLive, backendSum);
+      if (chosenLive) {
+        setLiveReport(chosenLive);
+      }
 
       if (dashRes.status === "fulfilled" && dashRes.value?.data) {
         setData(dashRes.value.data);
@@ -120,7 +134,7 @@ export default function StudentDashboardPage() {
     } catch (err) {
       setError(apiErrorMessage(err, "Could not load student portal."));
     }
-  }, []);
+  }, [user?.pin, user?.username]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });

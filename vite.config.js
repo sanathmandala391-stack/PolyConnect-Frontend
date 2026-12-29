@@ -8,6 +8,17 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      "/api/sbtet-relay": {
+        target: "https://www.sbtet.telangana.gov.in/api/api",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/sbtet-relay/, ""),
+        configure(proxy) {
+          proxy.on("proxyReq", (proxyReq) => {
+            proxyReq.removeHeader("referer");
+            proxyReq.removeHeader("origin");
+          });
+        },
+      },
       "/sbtet-api": {
         target: "https://www.sbtet.telangana.gov.in/api/api",
         changeOrigin: true,
