@@ -1,5 +1,5 @@
 import React from "react";
-import newGif from "./images/new.gif";
+import newGif from "./images/sbtet.gif";
 
 const updates = [
   "Diploma Results will be Released Soon",
@@ -41,7 +41,7 @@ export default function WhatsNew() {
                   src={newGif}
                   alt="new"
                   decoding="async"
-                  className="w-7 h-4 shrink-0 object-contain inline-block"
+                  className="w-9 h-6 shrink-0 object-contain inline-block"
                 />
 
                 <span
