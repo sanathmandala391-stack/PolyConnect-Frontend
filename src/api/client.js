@@ -14,19 +14,47 @@ const api = axios.create({
   baseURL: BASE_URL,
   headers: {
     "Content-Type": "application/json",
-    "Cache-Control": "no-cache, no-store, must-revalidate",
-    Pragma: "no-cache",
-    Expires: "0",
   },
 });
+
+const MEMORY_CACHE = new Map();
+const IN_FLIGHT_REQUESTS = new Map();
+
+/**
+ * Deduplicates concurrent identical fetches and caches results in memory for ttlMs
+ * so switching tabs or routes renders immediately without redundant network hops.
+ */
+export async function cachedFetch(key, ttlMs, fetcher, { force = false } = {}) {
+  const now = Date.now();
+  if (!force) {
+    const entry = MEMORY_CACHE.get(key);
+    if (entry && entry.expiresAt > now) {
+      return entry.value;
+    }
+  }
+  if (IN_FLIGHT_REQUESTS.has(key)) {
+    return IN_FLIGHT_REQUESTS.get(key);
+  }
+  const promise = Promise.resolve()
+    .then(fetcher)
+    .then((result) => {
+      MEMORY_CACHE.set(key, { value: result, expiresAt: Date.now() + ttlMs });
+      return result;
+    })
+    .finally(() => {
+      IN_FLIGHT_REQUESTS.delete(key);
+    });
+  IN_FLIGHT_REQUESTS.set(key, promise);
+  return promise;
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("pc_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  // Ensure GET requests always bypass browser/proxy cache
-  if (config.method === "get") {
+  // Only append cache-buster when explicitly requested, keeping URLs deduplicable
+  if (config.method === "get" && config.fresh) {
     config.params = {
       ...config.params,
       _t: Date.now(),
@@ -64,15 +92,21 @@ export const getConsolidatedResults = async (pin) => {
   return response.data;
 };
 
+const REFERENCE_CACHE_TTL_MS = 5 * 60 * 1000;
+const CIRCULARS_MEMORY_TTL_MS = 60 * 1000;
+const SBTET_COUNTS_TTL_MS = 3 * 60 * 1000;
+
 /**
  * Fetch Exam Month/Year list based on Fee Type ("Regular" or "Backlog").
  * Endpoint: GET /api/sbtet/fee/exam-month-year?feeType={feeType}
  */
 export const getExamMonthYear = async (feeType = "Regular") => {
-  const response = await api.get("/sbtet/fee/exam-month-year", {
-    params: { feeType },
+  return cachedFetch(`exam-month-year:${feeType}`, REFERENCE_CACHE_TTL_MS, async () => {
+    const response = await api.get("/sbtet/fee/exam-month-year", {
+      params: { feeType },
+    });
+    return response.data;
   });
-  return response.data;
 };
 
 /**
@@ -101,32 +135,107 @@ export const getChallanDetails = async (chalanaNo) => {
 
 
 export const getAllCourses = async () => {
-  const res = await api.get("/courses");
-  return res.data; // [{courseId, branchCode, branchName, courseName, active}, ...]
+  return cachedFetch("courses:all", REFERENCE_CACHE_TTL_MS, async () => {
+    const res = await api.get("/courses");
+    return res.data;
+  });
 };
 
 export const getCurrentAcademicYear = async () => {
-  const res = await api.get("/courses/academic-year");
-  return res.data.academicYear; // "2026-27"
+  return cachedFetch("courses:academic-year", REFERENCE_CACHE_TTL_MS, async () => {
+    const res = await api.get("/courses/academic-year");
+    return res.data.academicYear;
+  });
 };
 
 export const getCollegesForBranch = async (branchCode) => {
-  const res = await api.get(`/courses/${branchCode}/colleges`);
-  return res.data; // [{collegeCode, collegeName, courseName, branchCode, intake, academicYear}, ...]
+  return cachedFetch(`courses:branch:${branchCode}`, REFERENCE_CACHE_TTL_MS, async () => {
+    const res = await api.get(`/courses/${branchCode}/colleges`);
+    return res.data;
+  });
 };
 
 export const getCoursesForCollege = async (collegeCode) => {
-  const res = await api.get(`/courses/colleges/${collegeCode}`);
-  return res.data;
+  return cachedFetch(`courses:college:${collegeCode}`, REFERENCE_CACHE_TTL_MS, async () => {
+    const res = await api.get(`/courses/colleges/${collegeCode}`);
+    return res.data;
+  });
 };
 
-
 export const getCollegeSummary = async () => {
-  const res = await api.get("/courses/college-summary");
-  return res.data; // [{typeName, collegeCount, totalIntake}, ..., {typeName: "Total", ...}]
+  return cachedFetch("courses:college-summary", REFERENCE_CACHE_TTL_MS, async () => {
+    const res = await api.get("/courses/college-summary");
+    return res.data;
+  });
 };
 
 const CIRCULARS_CACHE_KEY = "pc_cache_circulars";
+
+async function fetchJsonViaUrls(urls, timeoutMs = 8000) {
+  for (const url of urls) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        headers: { Accept: "application/json" },
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) continue;
+      return await res.text();
+    } catch {
+      // try next URL
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+export const fetchSbtetServiceCounts = async () => {
+  return cachedFetch("sbtet:service-counts", SBTET_COUNTS_TTL_MS, async () => {
+    const raw = await fetchJsonViaUrls(
+      [
+        "/api/sbtet-relay/PreExamination/GetStudentServicesCounts",
+        "/sbtet-api/PreExamination/GetStudentServicesCounts",
+      ],
+      6000
+    );
+    if (raw) {
+      try {
+        const parsed = parseSbtetObjectPayload(raw);
+        if (parsed) return parsed;
+      } catch {
+        // fall through to backend
+      }
+    }
+    const res = await api.get("/sbtet/service-counts", { timeout: 15000 });
+    return res.data;
+  });
+};
+
+export const fetchSbtetVisitorCount = async () => {
+  return cachedFetch("sbtet:visitor-count", SBTET_COUNTS_TTL_MS, async () => {
+    const raw = await fetchJsonViaUrls(
+      [
+        "/api/sbtet-relay/PreExamination/GetWebSiteVisiterCount",
+        "/sbtet-api/PreExamination/GetWebSiteVisiterCount",
+      ],
+      6000
+    );
+    if (raw) {
+      try {
+        const parsed = parseSbtetObjectPayload(raw);
+        if (parsed) return parsed;
+      } catch {
+        // fall through to backend
+      }
+    }
+    const res = await api.get("/sbtet/visitor-count", { timeout: 15000 });
+    return res.data;
+  });
+};
 
 async function fetchCircularsViaUrl(url, timeoutMs) {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -152,11 +261,11 @@ async function fetchCircularsViaUrl(url, timeoutMs) {
   }
 }
 
-async function fetchCircularsViaSbtetProxy(timeoutMs = 10000) {
+async function fetchCircularsViaSbtetProxy(timeoutMs = 8000) {
   try {
-    return await fetchCircularsViaUrl(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
+    return await fetchCircularsViaUrl(`/api/sbtet-relay/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
   } catch {
-    return fetchCircularsViaUrl(`/api/sbtet-relay/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
+    return fetchCircularsViaUrl(`/sbtet-api/AdminService/getCircularsActive?_t=${Date.now()}`, timeoutMs);
   }
 }
 
@@ -176,8 +285,8 @@ export const fetchSbtetAttendanceLive = async (pin, timeoutMs = 12000) => {
   if (!cleanPin) return null;
 
   const urls = [
-    `/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}&_t=${Date.now()}`,
     `/api/sbtet-relay/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}&_t=${Date.now()}`,
+    `/sbtet-api/PreExamination/getAttendanceReport?Pin=${encodeURIComponent(cleanPin)}&_t=${Date.now()}`,
   ];
 
   for (const url of urls) {
@@ -241,7 +350,7 @@ export const pickFresherAttendanceReport = (directData, backendLive, backendFall
 };
 
 async function fetchCircularsFromBackend() {
-  const res = await api.get("/sbtet/circulars", { timeout: 45000 });
+  const res = await api.get("/sbtet/circulars", { timeout: 25000 });
   const list = sortCircularsNewestFirst(parseSbtetCircularsPayload(res.data));
   if (list.length === 0) {
     throw new Error("Backend returned empty circulars list");
@@ -249,48 +358,87 @@ async function fetchCircularsFromBackend() {
   return list;
 }
 
+const circularUpdateSubscribers = new Set();
+
 /**
- * Queries both the PolyConnect backend snapshot service and the same-origin
- * /sbtet-api proxy (Vercel Edge / Vite proxy) in parallel, keeping whichever
- * feed has newer circulars so live SBTET updates surface immediately while
- * preserved DB snapshots continue working during SBTET outages.
+ * Resolves immediately with the fastest valid SBTET/backend feed while deduping
+ * concurrent calls and keeping an in-memory cache so page switches are instant.
+ * Any slower source that finishes later with fresher items notifies subscribers.
  */
-export const fetchSbtetCirculars = async ({ onUpdate } = {}) => {
-  let best = [];
-  let firstError = null;
-
-  const acceptCandidate = (candidate) => {
-    const chosen = pickFresherCirculars(best, candidate);
-    if (chosen !== best) {
-      best = chosen;
-      try {
-        localStorage.setItem(CIRCULARS_CACHE_KEY, JSON.stringify(best));
-      } catch {
-        // Ignore storage quota errors
-      }
-      if (typeof onUpdate === "function") {
-        onUpdate(best);
-      }
-    }
-  };
-
-  await Promise.allSettled([
-    fetchCircularsViaSbtetProxy()
-      .then(acceptCandidate)
-      .catch((err) => {
-        if (!firstError) firstError = err;
-      }),
-    fetchCircularsFromBackend()
-      .then(acceptCandidate)
-      .catch((err) => {
-        if (!firstError) firstError = err;
-      }),
-  ]);
-
-  if (best.length > 0) {
-    return best;
+export const fetchSbtetCirculars = async ({ onUpdate, force = false } = {}) => {
+  if (typeof onUpdate === "function") {
+    circularUpdateSubscribers.add(onUpdate);
   }
-  throw firstError || new Error("SBTET circulars service is temporarily unavailable.");
+
+  return cachedFetch(
+    "sbtet:circulars",
+    CIRCULARS_MEMORY_TTL_MS,
+    () =>
+      new Promise((resolve, reject) => {
+        let best = [];
+        let settledCount = 0;
+        let resolved = false;
+        let firstError = null;
+        const totalSources = 2;
+
+        const acceptCandidate = (candidate) => {
+          const chosen = pickFresherCirculars(best, candidate);
+          if (chosen !== best) {
+            best = chosen;
+            try {
+              localStorage.setItem(CIRCULARS_CACHE_KEY, JSON.stringify(best));
+            } catch {
+              // Ignore storage quota errors
+            }
+            MEMORY_CACHE.set("sbtet:circulars", {
+              value: best,
+              expiresAt: Date.now() + CIRCULARS_MEMORY_TTL_MS,
+            });
+            circularUpdateSubscribers.forEach((cb) => {
+              try {
+                cb(best);
+              } catch {
+                // ignore subscriber errors
+              }
+            });
+          }
+          if (!resolved && best.length > 0) {
+            resolved = true;
+            resolve(best);
+          }
+        };
+
+        const handleFailure = (err) => {
+          if (!firstError) firstError = err;
+        };
+
+        const handleSourceDone = () => {
+          settledCount += 1;
+          if (settledCount >= totalSources) {
+            if (!resolved) {
+              if (best.length > 0) {
+                resolved = true;
+                resolve(best);
+              } else {
+                reject(firstError || new Error("SBTET circulars service is temporarily unavailable."));
+              }
+            }
+            circularUpdateSubscribers.clear();
+          }
+        };
+
+        fetchCircularsViaSbtetProxy()
+          .then(acceptCandidate)
+          .catch(handleFailure)
+          .finally(handleSourceDone);
+
+        fetchCircularsFromBackend()
+          .then(acceptCandidate)
+          .catch(handleFailure)
+          .finally(handleSourceDone);
+      }),
+    { force }
+  );
 };
 
 export default api;

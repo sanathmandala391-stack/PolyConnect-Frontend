@@ -89,6 +89,7 @@ function AppRoutes() {
   useEffect(() => {
     const pingBackend = () => {
       try {
+        if (document.hidden) return;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
           return;
         }
@@ -102,8 +103,8 @@ function AppRoutes() {
       }
     };
 
-    pingBackend();
-    const intervalId = window.setInterval(pingBackend, 60_000);
+    // Initial ping runs once in main.jsx; keep alive in background only while tab is visible
+    const intervalId = window.setInterval(pingBackend, 4 * 60_000);
     return () => window.clearInterval(intervalId);
   }, []);
 

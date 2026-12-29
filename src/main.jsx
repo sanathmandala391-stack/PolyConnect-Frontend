@@ -19,11 +19,11 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Non-blocking background warmup ping to wake up Render backend if it is sleeping
+// Non-blocking background warmup ping using lightweight /ping endpoint
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 if (API_BASE && typeof window !== "undefined") {
   try {
-    fetch(`${API_BASE.replace(/\/api\/?$/, "")}/api/sbtet/last-sync`, { method: "GET", keepalive: true }).catch(() => {});
+    fetch(`${API_BASE.replace(/\/+$/, "")}/ping`, { method: "GET", keepalive: true }).catch(() => {});
   } catch {
     // ignore
   }

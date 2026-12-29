@@ -24,27 +24,6 @@ const NEW_FEATURES_LINKS = [
   { label: "Why PolyConnect? (All Features Overview)", to: "/features", isNew: true },
 ];
 
-function useExternalAssets() {
-  useEffect(() => {
-    const assets = [
-      {
-        id: "fa-cdn",
-        tag: "link",
-        rel: "stylesheet",
-        href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css",
-      },
-    ];
-    assets.forEach(({ id, href, rel }) => {
-      if (document.getElementById(id)) return;
-      const link = document.createElement("link");
-      link.id = id;
-      link.rel = rel;
-      link.href = href;
-      document.head.appendChild(link);
-    });
-  }, []);
-}
-
 function OfficialPhoto({ src, alt }) {
   const [failed, setFailed] = useState(false);
 
@@ -75,8 +54,6 @@ function OfficialPhoto({ src, alt }) {
 }
 
 export default function GovHeader() {
-  useExternalAssets();
-
   const { user, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const { size, increase, decrease, reset } = useTextSize();

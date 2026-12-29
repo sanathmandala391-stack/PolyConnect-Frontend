@@ -1,9 +1,13 @@
+import { lazy, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import GovHeader from "./GovHeader";
 import GovFooter from "./GovFooter";
-import StudentAIAssistant from "./StudentAIAssistant";
+
+const StudentAIAssistant = lazy(() => import("./StudentAIAssistant"));
 
 export default function Layout() {
+  const { user } = useAuth();
   const location = useLocation();
   const path = location.pathname.toLowerCase();
   const isFullWidthPage =
@@ -40,6 +44,8 @@ export default function Layout() {
     path.startsWith("/faqs") ||
     path.startsWith("/sample-page");
 
+  const isStudent = Boolean(user && user.role === "STUDENT");
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full max-w-full overflow-x-clip relative">
       <GovHeader />
@@ -47,10 +53,12 @@ export default function Layout() {
         <Outlet />
       </main>
       <GovFooter />
-      {/* Universal AI Student Assistant (STUDENT role only) */}
-      <StudentAIAssistant />
+      {/* Universal AI Student Assistant (STUDENT role only, lazy-loaded so public pages stay small) */}
+      {isStudent && (
+        <Suspense fallback={null}>
+          <StudentAIAssistant />
+        </Suspense>
+      )}
     </div>
   );
 }
-
-// This is th code of the Layout //

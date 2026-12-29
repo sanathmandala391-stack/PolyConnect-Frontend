@@ -1,9 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import api from "../api/client";
-
-const SBTET_VISITOR_API_PROXIED = "/sbtet-api/PreExamination/GetWebSiteVisiterCount";
+import { fetchSbtetVisitorCount } from "../api/client";
 
 export default function GovFooter() {
   const [visitorCount, setVisitorCount] = useState(() => {
@@ -19,48 +17,33 @@ export default function GovFooter() {
   useEffect(() => {
     let isMounted = true;
 
-    async function fetchVisitorCount() {
-      const loaders = [
-        () =>
-          fetch(SBTET_VISITOR_API_PROXIED, {
-            cache: "no-store",
-            referrerPolicy: "no-referrer",
-            headers: { Accept: "application/json" },
-          }).then((r) => (r.ok ? r.json() : null)),
-        () => api.get("/sbtet/visitor-count").then((res) => res.data),
-      ];
+    async function loadVisitorCount() {
+      if (document.hidden) return;
+      try {
+        const data = await fetchSbtetVisitorCount();
+        const count =
+          data?.Table?.[0]?.WebsiteVisitedCount ??
+          data?.Table1?.[0]?.WebsiteVisitedCount ??
+          (Array.isArray(data) ? data[0]?.WebsiteVisitedCount : null) ??
+          data?.WebsiteVisitedCount;
 
-      for (const load of loaders) {
-        try {
-          const data = await load();
-          if (!data) continue;
-
-          const count =
-            data?.Table?.[0]?.WebsiteVisitedCount ??
-            data?.Table1?.[0]?.WebsiteVisitedCount ??
-            (Array.isArray(data) ? data[0]?.WebsiteVisitedCount : null) ??
-            data?.WebsiteVisitedCount;
-
-          if (count && isMounted) {
-            const countStr = String(count);
-            setVisitorCount(countStr);
-            try {
-              localStorage.setItem("sbtet_visitor_count", countStr);
-            } catch {
-              // ignore storage error
-            }
-            break; // successfully fetched
+        if (count && isMounted) {
+          const countStr = String(count);
+          setVisitorCount(countStr);
+          try {
+            localStorage.setItem("sbtet_visitor_count", countStr);
+          } catch {
+            // ignore storage error
           }
-        } catch {
-          // silently continue to fallback
         }
+      } catch {
+        // retain cached visitor count silently
       }
     }
 
-    fetchVisitorCount();
+    loadVisitorCount();
 
-    // Live refresh every 60 seconds
-    const interval = setInterval(fetchVisitorCount, 60000);
+    const interval = setInterval(loadVisitorCount, 3 * 60 * 1000);
     return () => {
       isMounted = false;
       clearInterval(interval);

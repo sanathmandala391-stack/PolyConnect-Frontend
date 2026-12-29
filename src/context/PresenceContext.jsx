@@ -1,6 +1,4 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
-import SockJS from "sockjs-client";
-import { Client } from "@stomp/stompjs";
 import api from "../api/client";
 import { useAuth } from "./AuthContext";
 
@@ -34,10 +32,8 @@ export function PresenceProvider({ children }) {
   const sendHeartbeat = useCallback(async () => {
     if (!user?.id) return;
     try {
-      // Send REST heartbeat
       await api.post("/presence/heartbeat");
 
-      // Also publish to STOMP if connected
       if (clientRef.current && clientRef.current.connected) {
         try {
           clientRef.current.publish({
@@ -53,74 +49,79 @@ export function PresenceProvider({ children }) {
     }
   }, [user?.id]);
 
-  // Connect to STOMP WebSocket for real-time presence broadcast
+  // Connect to STOMP WebSocket only when a user is signed in (keeps public pages fast)
   useEffect(() => {
     if (!user?.id) {
       setOnlineUserIds(new Set());
       return;
     }
 
-    // Initial fetch and heartbeat
+    let cancelled = false;
+
     fetchOnlineUsers();
     sendHeartbeat();
 
-    const token = localStorage.getItem("pc_token");
-    const client = new Client({
-      webSocketFactory: () => new SockJS(`${WS_BASE_URL}/ws`),
-      connectHeaders: { Authorization: token ? `Bearer ${token}` : "" },
-      reconnectDelay: 5000,
-      onConnect: () => {
-        // Subscribe to global presence topic
-        client.subscribe("/topic/presence", (frame) => {
-          try {
-            const data = JSON.parse(frame.body);
-            if (data && data.userId) {
-              const uId = Number(data.userId);
-              setOnlineUserIds((prev) => {
-                const next = new Set(prev);
-                if (data.isOnline) {
-                  next.add(uId);
-                } else {
-                  next.delete(uId);
+    Promise.all([import("sockjs-client"), import("@stomp/stompjs")])
+      .then(([{ default: SockJS }, { Client }]) => {
+        if (cancelled) return;
+        const token = localStorage.getItem("pc_token");
+        const client = new Client({
+          webSocketFactory: () => new SockJS(`${WS_BASE_URL}/ws`),
+          connectHeaders: { Authorization: token ? `Bearer ${token}` : "" },
+          reconnectDelay: 5000,
+          onConnect: () => {
+            client.subscribe("/topic/presence", (frame) => {
+              try {
+                const data = JSON.parse(frame.body);
+                if (data && data.userId) {
+                  const uId = Number(data.userId);
+                  setOnlineUserIds((prev) => {
+                    const next = new Set(prev);
+                    if (data.isOnline) {
+                      next.add(uId);
+                    } else {
+                      next.delete(uId);
+                    }
+                    return next;
+                  });
                 }
-                return next;
+              } catch {
+                // ignore malformed frame
+              }
+            });
+
+            try {
+              client.publish({
+                destination: "/app/presence/heartbeat",
+                body: JSON.stringify({ userId: user.id }),
               });
+            } catch {
+              // ignore
             }
-          } catch {
-            // ignore malformed frame
-          }
+          },
         });
 
-        // Announce current user is online
-        try {
-          client.publish({
-            destination: "/app/presence/heartbeat",
-            body: JSON.stringify({ userId: user.id }),
-          });
-        } catch {
-          // ignore
-        }
-      },
-    });
+        client.activate();
+        clientRef.current = client;
+      })
+      .catch(() => {
+        // Presence REST heartbeat continues as fallback
+      });
 
-    client.activate();
-    clientRef.current = client;
-
-    // Periodic heartbeat every 15s
+    // Periodic heartbeat every 30s while tab is visible
     heartbeatTimerRef.current = setInterval(() => {
       if (document.visibilityState === "visible") {
         sendHeartbeat();
       }
-    }, 15000);
+    }, 30000);
 
-    // Periodic sync poll every 30s
+    // Periodic sync poll every 45s while tab is visible
     const pollInterval = setInterval(() => {
       if (document.visibilityState === "visible") {
         fetchOnlineUsers();
       }
-    }, 30000);
+    }, 45000);
 
-    // Visibility change handler: immediately heartbeat on tab focus
     function handleVisibilityChange() {
       if (document.visibilityState === "visible") {
         sendHeartbeat();
@@ -129,28 +130,35 @@ export function PresenceProvider({ children }) {
     }
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Unload handler to mark offline
-    function handleBeforeUnload() {
+    function handlePageHide() {
       try {
-        if (navigator.sendBeacon) {
-          const blob = new Blob([JSON.stringify({})], { type: "application/json" });
-          const tokenStr = localStorage.getItem("pc_token");
-          // If possible send beacon or trigger offline
-          api.post("/presence/offline").catch(() => {});
+        const tokenStr = localStorage.getItem("pc_token");
+        if (tokenStr) {
+          fetch(`${WS_BASE_URL}/api/presence/offline`, {
+            method: "POST",
+            keepalive: true,
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${tokenStr}`,
+            },
+            body: "{}",
+          }).catch(() => {});
         }
       } catch {
         // ignore
       }
     }
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", handlePageHide);
 
     return () => {
+      cancelled = true;
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pagehide", handlePageHide);
       if (heartbeatTimerRef.current) clearInterval(heartbeatTimerRef.current);
       clearInterval(pollInterval);
       if (clientRef.current) {
         clientRef.current.deactivate();
+        clientRef.current = null;
       }
     };
   }, [user?.id, fetchOnlineUsers, sendHeartbeat]);

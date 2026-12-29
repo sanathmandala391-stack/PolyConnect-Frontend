@@ -57,40 +57,58 @@ export default function HodStudentsPage() {
     year: "numeric",
   });
 
-  // Fetch live SBTET consolidated results for each student PIN
-  const fetchLiveResultsForStudents = async (studentList) => {
+  // Fetch live SBTET consolidated results in bounded batches so the UI stays responsive
+  const fetchLiveResultsForStudents = async (studentList, isStillMounted = () => true) => {
     if (!studentList || studentList.length === 0) return;
     setIsSyncingResults(true);
 
-    const promises = studentList.map(async (student) => {
-      if (!student.pin) return student;
-      try {
-        const res = await api.get(`/sbtet/consolidated-results`, {
-          params: { pin: student.pin },
-        });
-        const cgpaInfo = res.data?.cgpaInfo;
-        const reportList = res.data?.reportList || [];
-        const backlogs = reportList.filter(
-          (subj) => String(subj.result || "").toUpperCase() !== "P"
-        ).length;
+    const updated = [...studentList];
+    const CONCURRENCY = 5;
 
-        return {
-          ...student,
-          cgpa: cgpaInfo?.cgpa ?? null,
-          totalBacklogs: backlogs,
-          resultsSynced: true,
-        };
-      } catch {
-        return {
-          ...student,
-          resultsSynced: false,
-        };
+    for (let start = 0; start < updated.length; start += CONCURRENCY) {
+      if (!isStillMounted()) break;
+      const chunk = updated.slice(start, start + CONCURRENCY);
+
+      const chunkResults = await Promise.all(
+        chunk.map(async (student) => {
+          if (!student.pin) return student;
+          try {
+            const res = await api.get(`/sbtet/consolidated-results`, {
+              params: { pin: student.pin },
+            });
+            const cgpaInfo = res.data?.cgpaInfo;
+            const reportList = res.data?.reportList || [];
+            const backlogs = reportList.filter(
+              (subj) => String(subj.result || "").toUpperCase() !== "P"
+            ).length;
+
+            return {
+              ...student,
+              cgpa: cgpaInfo?.cgpa ?? null,
+              totalBacklogs: backlogs,
+              resultsSynced: true,
+            };
+          } catch {
+            return {
+              ...student,
+              resultsSynced: false,
+            };
+          }
+        })
+      );
+
+      for (let i = 0; i < chunkResults.length; i++) {
+        updated[start + i] = chunkResults[i];
       }
-    });
 
-    const enriched = await Promise.all(promises);
-    setStudents(enriched);
-    setIsSyncingResults(false);
+      if (isStillMounted()) {
+        setStudents([...updated]);
+      }
+    }
+
+    if (isStillMounted()) {
+      setIsSyncingResults(false);
+    }
   };
 
   useEffect(() => {
@@ -101,8 +119,8 @@ export default function HodStudentsPage() {
         if (!isMounted) return;
         const rawStudents = Array.isArray(res.data) ? res.data : [];
         setStudents(rawStudents);
-        // Automatically fetch live SBTET CGPA & Backlogs for all students
-        fetchLiveResultsForStudents(rawStudents);
+        // Automatically fetch live SBTET CGPA & Backlogs in bounded batches
+        fetchLiveResultsForStudents(rawStudents, () => isMounted);
       })
       .catch((err) => {
         if (isMounted) setError(apiErrorMessage(err, "Could not load department student records."));

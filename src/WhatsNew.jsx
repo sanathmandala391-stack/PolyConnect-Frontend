@@ -32,19 +32,16 @@ export default function WhatsNew() {
 
         <div className="relative flex-1 min-w-0 overflow-hidden py-0.5">
           <div className="flex whitespace-nowrap marquee-track">
-            {[...updates, ...updates, ...updates].map((item, idx) => (
+            {[...updates, ...updates, ...updates, ...updates].map((item, idx) => (
               <span
                 key={idx}
                 className="flex items-center gap-1.5 mx-5 shrink-0"
               >
                 <img
-                  src={"https://www.sbtet.telangana.gov.in/contents/img/gif.gif"}
-                  // src={newGif}
+                  src={newGif}
                   alt="new"
-                  className="w-8 h-8 shrink-0 object-contain inline-block"
-                  onError={(e) => {
-                    e.currentTarget.src = "https://www.sbtet.telangana.gov.in/contents/img/gif.gif";
-                  }}
+                  decoding="async"
+                  className="w-7 h-4 shrink-0 object-contain inline-block"
                 />
 
                 <span
@@ -61,27 +58,6 @@ export default function WhatsNew() {
           </div>
         </div>
       </div>
-
-      <style>{`
-        .marquee-track {
-          width: max-content;
-          animation: marquee-scroll 25s linear infinite;
-        }
-
-        .marquee-track:hover {
-          animation-play-state: paused;
-        }
-
-        @keyframes marquee-scroll {
-          0% {
-            transform: translateX(0);
-          }
-
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, ChevronRight, X, Clock, GraduationCap, CheckCircle } from "lucide-react";
-import api, { fetchSbtetCirculars } from "../api/client";
+import { fetchSbtetCirculars, fetchSbtetServiceCounts } from "../api/client";
 import WhatsNew from "../WhatsNew";
 import NotificationTicker from "../components/NotificationTicker";
 import { isRecentNotification, sortCircularsNewestFirst } from "../utils/notificationUtils";
@@ -207,8 +207,6 @@ export function CcicIcon({ className = "w-14 h-14 text-white shrink-0" }) {
 // ];
 
 // --- Stats Items matching Images 3 & 4 (Dynamic from SBTET API) ---
-const SBTET_STUDENT_SERVICES_API_PROXIED = "/sbtet-api/PreExamination/GetStudentServicesCounts";
-
 const DEFAULT_SERVICES_COUNTS = {
   DDCCount: 31,
   DMMCount: 6248,
@@ -268,54 +266,40 @@ function StatsRibbon() {
   useEffect(() => {
     let isMounted = true;
 
-    async function fetchCounts() {
-      const loaders = [
-        () =>
-          fetch(SBTET_STUDENT_SERVICES_API_PROXIED, {
-            cache: "no-store",
-            referrerPolicy: "no-referrer",
-            headers: { Accept: "application/json" },
-          }).then((r) => (r.ok ? r.json() : null)),
-        () => api.get("/sbtet/service-counts").then((res) => res.data),
-      ];
+    async function loadCounts() {
+      if (document.hidden) return;
+      try {
+        const data = await fetchSbtetServiceCounts();
+        const tableData =
+          data?.Table?.[0] ??
+          data?.Table1?.[0] ??
+          (Array.isArray(data) ? data[0] : null) ??
+          data;
 
-      for (const load of loaders) {
-        try {
-          const data = await load();
-          if (!data) continue;
-
-          const tableData =
-            data?.Table?.[0] ??
-            data?.Table1?.[0] ??
-            (Array.isArray(data) ? data[0] : null) ??
-            data;
-
-          if (tableData && typeof tableData === "object" && isMounted) {
-            setCounts((prev) => {
-              const updated = {
-                ...prev,
-                ...tableData,
-              };
-              try {
-                localStorage.setItem(
-                  "sbtet_student_services_counts",
-                  JSON.stringify(updated)
-                );
-              } catch {
-                // ignore
-              }
-              return updated;
-            });
-            break;
-          }
-        } catch {
-          // ignore and try next endpoint
+        if (tableData && typeof tableData === "object" && isMounted) {
+          setCounts((prev) => {
+            const updated = {
+              ...prev,
+              ...tableData,
+            };
+            try {
+              localStorage.setItem(
+                "sbtet_student_services_counts",
+                JSON.stringify(updated)
+              );
+            } catch {
+              // ignore
+            }
+            return updated;
+          });
         }
+      } catch {
+        // retain cached counts cleanly
       }
     }
 
-    fetchCounts();
-    const interval = setInterval(fetchCounts, 60000);
+    loadCounts();
+    const interval = setInterval(loadCounts, 3 * 60 * 1000);
     return () => {
       isMounted = false;
       clearInterval(interval);
@@ -512,7 +496,6 @@ export default function HomePage() {
           <button
             type="button"
             onClick={goToPrevSlide}
-            className="absolute left-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#9ad2f8] hover:bg-[#35a5f1] text-white flex items-center justify-center cursor-pointer transition-colors active:!transform-none"
             className="absolute left-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Previous banner"
           >
@@ -536,7 +519,6 @@ export default function HomePage() {
           <button
             type="button"
             onClick={goToNextSlide}
-            className="absolute right-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#9ad2f8] hover:bg-[#35a5f1] text-white flex items-center justify-center cursor-pointer transition-colors active:!transform-none"
             className="absolute right-0 inset-y-0 my-auto z-10 w-10 h-10 bg-[#35a5f1] opacity-50 hover:opacity-90 text-white flex items-center justify-center cursor-pointer transition-opacity duration-200 active:!transform-none"
             aria-label="Next banner"
           >
@@ -571,6 +553,8 @@ export default function HomePage() {
                   <img
                     src={slide.src}
                     alt={slide.alt}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
                     className="block w-full h-full object-cover"
                     draggable="false"
                   />
@@ -776,6 +760,8 @@ export default function HomePage() {
               <img
                 src={sbtetFbCover}
                 alt="SBTET Campus Masab Tank Hyderabad"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               {/* Circular Facebook Badge Link */}
@@ -798,6 +784,8 @@ export default function HomePage() {
                   <img
                     src={sbLogo}
                     alt="SBTET Emblem"
+                    loading="lazy"
+                    decoding="async"
                     className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-white shadow-md object-contain bg-white"
                   />
                 </div>
