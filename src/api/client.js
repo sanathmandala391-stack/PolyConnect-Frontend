@@ -8,7 +8,7 @@ import {
 // PolyConnect's own backend only. This app never calls SBTET's site directly —
 // every SBTET-derived value (results, attendance, circulars) comes through /api/sbtet/* and
 // /api/student/attendance*, which the Spring Boot backend proxies server-side.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://polyconnect-backend.onrender.com/api";
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -104,17 +104,17 @@ export const getAllCourses = async () => {
   const res = await api.get("/courses");
   return res.data; // [{courseId, branchCode, branchName, courseName, active}, ...]
 };
- 
+
 export const getCurrentAcademicYear = async () => {
   const res = await api.get("/courses/academic-year");
   return res.data.academicYear; // "2026-27"
 };
- 
+
 export const getCollegesForBranch = async (branchCode) => {
   const res = await api.get(`/courses/${branchCode}/colleges`);
   return res.data; // [{collegeCode, collegeName, courseName, branchCode, intake, academicYear}, ...]
 };
- 
+
 export const getCoursesForCollege = async (collegeCode) => {
   const res = await api.get(`/courses/colleges/${collegeCode}`);
   return res.data;
